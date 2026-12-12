@@ -13,6 +13,14 @@ use Tests\TestCase;
  */
 class DiscoveryTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Do not depend on the .env in use
+        config(['app.canonical_host' => 'dev-tools.online']);
+    }
+
     public static function slugs(): array
     {
         $content = require dirname(__DIR__, 2) . '/resources/content/tools.php';
