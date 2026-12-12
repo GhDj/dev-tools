@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cron Parser: next run times were missing for schedules more than a week away, and day-of-month and day-of-week are now combined the way cron does.
 - QR Code Generator: SVG downloads are exact, and light foreground colors no longer give an empty file.
 - URLs with a trailing slash redirected to a duplicate page under `/public`.
+- Privacy page: it now describes the visitor statistics, Google Analytics, cookies and IP lookups the site uses, and follows the tracker's configuration.
 
 ## [1.4.1] - 2026-11-14
 

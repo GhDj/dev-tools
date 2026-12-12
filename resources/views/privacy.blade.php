@@ -2,9 +2,9 @@
 
 @section('title', 'Privacy Policy - Dev Tools')
 
-@section('meta_description', 'Privacy Policy for Dev Tools. Learn how we handle your data - spoiler: we don\'t collect or store any personal information.')
+@section('meta_description', 'Privacy Policy for Dev Tools. What you type into the tools is not stored. See which analytics, cookies and third-party services the site uses.')
 
-@section('meta_keywords', 'privacy policy, dev tools privacy, data protection, no data collection')
+@section('meta_keywords', 'privacy policy, dev tools privacy, data protection, cookies, analytics')
 
 @push('schema')
 <script type="application/ld+json">
@@ -24,6 +24,13 @@
 @endpush
 
 @section('content')
+@php
+    // Describe what the tracker is configured to do, so this page cannot drift from it.
+    $tracker = config('visitor-tracker');
+    $gdprSafe = $tracker['privacy']['gdpr_safe_mode'];
+    $geoProvider = ['ip-api' => 'ip-api.com', 'ipinfo' => 'ipinfo.io', 'ipapi' => 'ipapi.co'][$tracker['geolocation']['provider']] ?? null;
+    $geolocation = $tracker['enabled'] && $tracker['geolocation']['enabled'] && $geoProvider;
+@endphp
 <div class="max-w-3xl mx-auto">
     <div class="mb-8">
         <a href="{{ route('home') }}" class="inline-flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 mb-4">
@@ -33,7 +40,7 @@
             Back to Tools
         </a>
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Privacy Policy</h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">Last updated: {{ date('F j, Y') }}</p>
+        <p class="mt-2 text-gray-600 dark:text-gray-400">Last updated: December 12, 2026</p>
     </div>
 
     <div class="bg-white dark:bg-dark-card rounded-xl shadow-sm border border-gray-200 dark:border-dark-border p-6 sm:p-8 space-y-8">
@@ -44,31 +51,29 @@
                 Dev Tools is committed to protecting your privacy. This policy explains how we handle information when you use our free online developer utilities at <strong>dev-tools.online</strong>.
             </p>
             <p class="text-gray-700 dark:text-gray-300 mt-3">
-                <strong>The short version:</strong> We don't collect, store, or share your personal data. All processing happens in your browser or temporarily on our servers without any data retention.
+                <strong>The short version:</strong> What you type into the tools is not stored. We do use cookies and collect statistics about page visits, including through Google Analytics.
             </p>
         </section>
 
         <section>
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Data We Don't Collect</h2>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">What We Don't Do</h2>
             <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2">
                 <li>We do <strong>not</strong> require user accounts or registration</li>
-                <li>We do <strong>not</strong> store any data you input into our tools</li>
-                <li>We do <strong>not</strong> use tracking cookies</li>
-                <li>We do <strong>not</strong> sell or share any information with third parties</li>
-                <li>We do <strong>not</strong> store your IP address</li>
+                <li>We do <strong>not</strong> store the data you enter into our tools</li>
+                <li>We do <strong>not</strong> include your tool input in our visitor statistics</li>
+                <li>We do <strong>not</strong> sell your information</li>
             </ul>
         </section>
 
         <section>
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">How Our Tools Work</h2>
             <p class="text-gray-700 dark:text-gray-300">
-                When you use our tools (JSON formatter, CSV converter, Base64 encoder, etc.):
+                Some tools run entirely in your browser. Others send your input to our server, which returns the result. Each tool page says which applies. For tools that use our server:
             </p>
             <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mt-3">
-                <li>Your input is processed temporarily to generate the output</li>
-                <li>Data is transmitted securely over HTTPS</li>
-                <li>No data is logged or stored on our servers</li>
-                <li>Processing results are returned immediately and then discarded</li>
+                <li>Your input is sent over HTTPS</li>
+                <li>It is processed in memory to produce the result</li>
+                <li>It is not saved afterwards</li>
             </ul>
         </section>
 
@@ -80,29 +85,88 @@
         </section>
 
         <section>
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Analytics</h2>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Visitor Statistics</h2>
+            @if ($tracker['enabled'])
             <p class="text-gray-700 dark:text-gray-300">
-                We may use privacy-respecting analytics services (such as Google Analytics or Cloudflare Analytics) to understand general usage patterns. These services may collect:
+                We run our own visitor statistics to see which tools are used. For each page visit we store:
             </p>
             <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mt-3">
-                <li>Pages visited</li>
-                <li>General geographic region (country level)</li>
-                <li>Device type and browser</li>
-                <li>Referral source</li>
+                <li>The page address, the time, and the page that linked to it</li>
+                <li>Your browser, operating system and device type</li>
+                @if ($gdprSafe)
+                <li>A random session identifier</li>
+                @else
+                <li>A random visitor identifier, kept in a cookie so that we can recognize repeat visits</li>
+                <li>Your browser's full user agent string</li>
+                @if ($tracker['privacy']['anonymize_ip'])
+                <li>A shortened IP address, with the last part removed</li>
+                @else
+                <li>Your IP address</li>
+                @endif
+                @endif
+                @if ($geolocation)
+                <li>Your approximate location: {{ $gdprSafe ? 'country only' : 'country, region, city and approximate coordinates' }}</li>
+                @endif
+            </ul>
+            @if ($geolocation)
+            <p class="text-gray-700 dark:text-gray-300 mt-3">
+                To find that location, our server sends your full IP address to <strong>{{ $geoProvider }}</strong> and keeps the result for {{ $tracker['geolocation']['cache_days'] }} days to avoid repeated lookups.
+            </p>
+            @endif
+            <p class="text-gray-700 dark:text-gray-300 mt-3">
+                We do not currently delete these records on a fixed schedule.
+            </p>
+            @if ($tracker['privacy']['respect_dnt'])
+            <p class="text-gray-700 dark:text-gray-300 mt-3">
+                If your browser sends a Do Not Track or Global Privacy Control signal, our own statistics do not record your visit. This does not affect Google Analytics.
+            </p>
+            @endif
+            @else
+            <p class="text-gray-700 dark:text-gray-300">
+                Our own visitor statistics are currently turned off.
+            </p>
+            @endif
+        </section>
+
+        <section>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Google Analytics</h2>
+            <p class="text-gray-700 dark:text-gray-300">
+                We also use Google Analytics. It loads a script from Google and sets its own cookies. Google receives information such as the pages you visit, your browser and device, your approximate location and the site that referred you.
+            </p>
+            <p class="text-gray-700 dark:text-gray-300 mt-3">
+                You can opt out with <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">Google's browser add-on</a> or by blocking the script with a content blocker. The tools work without it.
+            </p>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Cookies</h2>
+            <p class="text-gray-700 dark:text-gray-300">
+                This site uses the following cookies:
+            </p>
+            <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mt-3">
+                <li><strong>{{ config('session.cookie') }}</strong> and <strong>XSRF-TOKEN</strong> - needed for the site's session and security; they expire after {{ config('session.lifetime') }} minutes</li>
+                @if ($tracker['enabled'] && ! $gdprSafe)
+                <li><strong>{{ $tracker['cookie']['name'] }}</strong> - a random identifier for our visitor statistics; it expires after {{ intdiv($tracker['cookie']['expiration'], 1440) }} days</li>
+                @endif
+                <li><strong>_ga</strong> and <strong>_ga_*</strong> - set by Google Analytics to tell visitors apart; they last up to two years</li>
             </ul>
             <p class="text-gray-700 dark:text-gray-300 mt-3">
-                This data is aggregated and anonymized. It helps us understand which tools are most useful and how to improve the service.
+                You can delete or block cookies in your browser settings.
             </p>
         </section>
 
         <section>
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Third-Party Services</h2>
             <p class="text-gray-700 dark:text-gray-300">
-                Our website may use the following third-party services:
+                These services receive your IP address and browser details when you use the site:
             </p>
             <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mt-3">
-                <li><strong>Cloudflare</strong> - For CDN and security (see <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">Cloudflare's Privacy Policy</a>)</li>
-                <li><strong>Google Analytics</strong> - For usage analytics (see <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">Google's Privacy Policy</a>)</li>
+                <li><strong>Cloudflare</strong> - delivers and protects the site, and hosts code libraries used by the Code Editor and QR Code Generator (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">privacy policy</a>)</li>
+                <li><strong>Google Analytics</strong> - usage statistics (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">privacy policy</a>)</li>
+                <li><strong>Our hosting provider, OVHcloud</strong> - runs the server and may keep access logs</li>
+                @if ($geolocation)
+                <li><strong>{{ $geoProvider }}</strong> - receives your IP address only, to look up its location</li>
+                @endif
             </ul>
         </section>
 
@@ -112,7 +176,7 @@
                 We take security seriously:
             </p>
             <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mt-3">
-                <li>All connections are encrypted using HTTPS/TLS</li>
+                <li>The site and its API are available over HTTPS</li>
                 <li>We use Cloudflare for DDoS protection and security</li>
                 <li>Our application follows security best practices</li>
             </ul>

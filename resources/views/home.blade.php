@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dev Tools - Free Online Developer Utilities')
-@section('meta_description', 'Free online developer tools: JSON formatter, CSV to SQL converter, Base64 encoder, UUID generator, hash generator, markdown preview, and more. No signup, no data stored.')
+@section('meta_description', 'Free online developer tools: JSON formatter, CSV to SQL converter, Base64 encoder, UUID generator, hash generator, markdown preview, and more. No signup, and your input is not stored.')
 @section('meta_keywords', 'developer tools, json formatter, csv converter, base64 encoder, uuid generator, hash generator, sql formatter, yaml converter, markdown preview, online tools, free tools')
 
 @push('schema')
