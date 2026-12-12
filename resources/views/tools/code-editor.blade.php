@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online code editor with live preview. Write HTML, CSS, JavaScript with real-time preview in your browser.')
 @section('meta_keywords', 'online code editor, live code editor, html editor, css editor, javascript editor, code playground, free code editor, web editor')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "Online Code Editor",
-    "description": "Free online code editor with live preview for HTML, CSS, and JavaScript",
-    "url": "{{ route('tools.code-editor') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <!-- Navigation -->
 <nav class="nav">
@@ -184,6 +161,31 @@
         <span>UTF-8</span>
     </div>
 </div>
+
+<!-- Guide -->
+@php($tool = \App\Support\ToolCatalog::find('code-editor'))
+<article class="guide">
+    <h1>Online Code Editor for HTML, CSS and JavaScript</h1>
+    <p>{{ $tool['answer'] }} Free, no signup. {{ \App\Support\ToolCatalog::processing($tool) }}</p>
+    <h2>How to use the {{ $tool['name'] }}</h2>
+    <ol>
+        @foreach($tool['steps'] as $step)
+        <li>{{ $step }}</li>
+        @endforeach
+    </ol>
+    <h2>Frequently asked questions</h2>
+    @foreach($tool['faq'] as [$question, $answer])
+    <h3>{{ $question }}</h3>
+    <p>{{ $answer }}</p>
+    @endforeach
+    <h2>Related tools</h2>
+    <ul>
+        @foreach($tool['related'] as $slug)
+        @php($related = \App\Support\ToolCatalog::find($slug))
+        <li><a href="{{ route($related['route']) }}">{{ $related['name'] }}</a>: {{ $related['description'] }}</li>
+        @endforeach
+    </ul>
+</article>
 
 <!-- Toast -->
 <div id="toast" class="toast"></div>

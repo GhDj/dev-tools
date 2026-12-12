@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online Lorem Ipsum generator. Generate placeholder text by paragraphs, sentences, or words. Perfect for mockups, wireframes, and design projects.')
 @section('meta_keywords', 'lorem ipsum generator, placeholder text, dummy text, lipsum, filler text, mockup text, design placeholder, random text generator')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "Lorem Ipsum Generator",
-    "description": "Generate placeholder text for designs and mockups",
-    "url": "{{ route('tools.lorem') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="loremIpsum()" class="space-y-6">
     <div class="flex items-center justify-between">

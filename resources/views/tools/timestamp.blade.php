@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online Unix timestamp converter. Convert timestamps to human-readable dates and vice versa. Supports seconds, milliseconds, and multiple timezones.')
 @section('meta_keywords', 'unix timestamp, timestamp converter, epoch converter, date to timestamp, timestamp to date, unix time, epoch time')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "Unix Timestamp Converter",
-    "description": "Convert Unix timestamps to dates and vice versa",
-    "url": "{{ route('tools.timestamp') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="timestampConverter()" x-init="startClock()" class="space-y-6">
     <div class="flex items-center justify-between">

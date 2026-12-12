@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online text case converter. Convert text to lowercase, UPPERCASE, Title Case, camelCase, snake_case, kebab-case, PascalCase, and more.')
 @section('meta_keywords', 'text case converter, camelcase converter, snake case, kebab case, title case, uppercase, lowercase, pascal case, text transformer')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "Text Case Converter",
-    "description": "Convert text between different case formats",
-    "url": "{{ route('tools.text-case') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="textCaseConverter()" class="space-y-6">
     <div class="flex items-center justify-between">

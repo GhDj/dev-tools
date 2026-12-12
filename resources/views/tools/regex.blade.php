@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online regex tester. Test and debug regular expressions with live matching, syntax highlighting, and match details. Supports JavaScript regex flags.')
 @section('meta_keywords', 'regex tester, regular expression tester, regex online, regex debugger, pattern matching, regex validator, javascript regex')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "Regex Tester",
-    "description": "Test and debug regular expressions with live matching",
-    "url": "{{ route('tools.regex') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="regexTester()" class="space-y-6">
     <div class="flex items-center justify-between">

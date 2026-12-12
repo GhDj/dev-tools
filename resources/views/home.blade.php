@@ -5,26 +5,13 @@
 @section('meta_keywords', 'developer tools, json formatter, csv converter, base64 encoder, uuid generator, hash generator, sql formatter, yaml converter, markdown preview, online tools, free tools')
 
 @push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "WebSite",
-    "name": "Dev Tools",
-    "url": "{{ url('/') }}",
-    "description": "Free online developer utilities for everyday coding tasks",
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel",
-        "url": "https://github.com/GhDj"
-    }
-}
-</script>
+@include('partials.json-ld', ['schema' => \App\Support\ToolCatalog::homeSchema()])
 @endpush
 
 @section('content')
 <div class="text-center mb-12">
     <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">Developer Tools</h1>
-    <p class="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Fast, simple utilities for everyday development tasks. No signup required, no data stored.</p>
+    <p class="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Dev Tools is a free, open-source collection of {{ count($tools) }} online utilities for developers: format JSON, convert CSV, decode JWTs, test regular expressions and more. No signup.</p>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -154,6 +141,26 @@
                     @case('sort')
                         <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
+                        </svg>
+                        @break
+                    @case('typescript')
+                        <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h16v16H4zM8 11h5M10.5 11v6M17 11.5c-.5-.4-2.5-.7-2.5.8s2.500 1 2.500 2.700-2 1.500-2.700.900"/>
+                        </svg>
+                        @break
+                    @case('shield')
+                        <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 3v5c0 4.500-3 8.200-7 10-4-1.800-7-5.500-7-10V6l7-3zM9 12l2 2 4-4"/>
+                        </svg>
+                        @break
+                    @case('network')
+                        <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/>
+                        </svg>
+                        @break
+                    @case('server')
+                        <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/>
                         </svg>
                         @break
                 @endswitch

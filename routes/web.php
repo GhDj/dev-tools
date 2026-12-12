@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ToolController;
+use App\Support\ToolCatalog;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ToolController::class, 'index'])->name('home');
@@ -30,53 +31,38 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::get('/timestamp', [ToolController::class, 'timestamp'])->name('timestamp');
     Route::get('/diff', [ToolController::class, 'diff'])->name('diff');
     Route::get('/sort-lines', [ToolController::class, 'sortLines'])->name('sort-lines');
+    Route::get('/json-to-typescript', [ToolController::class, 'jsonToTypescript'])->name('json-to-typescript');
+    Route::get('/chmod', [ToolController::class, 'chmod'])->name('chmod');
+    Route::get('/subnet', [ToolController::class, 'subnet'])->name('subnet');
+    Route::get('/http-status', [ToolController::class, 'httpStatus'])->name('http-status');
 });
 
 // Static Pages
 Route::view('/privacy', 'privacy')->name('privacy');
 Route::view('/about', 'about')->name('about');
 
-// SEO Routes
+// Discovery files for search and answer engines (robots.txt is a static file)
 Route::get('/sitemap.xml', function () {
+    $tools = ToolCatalog::all();
+    $latest = max(array_column($tools, 'updated'));
+
     $urls = [
-        ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'weekly'],
-        ['loc' => route('tools.csv'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.yaml'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.json'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.markdown'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.sql'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.base64'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.uuid'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.hash'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.url'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.code-editor'), 'priority' => '0.9', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.regex'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.base-converter'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.slug-generator'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.color-picker'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.qr-code'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.html-entity'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.text-case'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.password'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.lorem'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.cron'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.jwt'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.timestamp'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.diff'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('tools.sort-lines'), 'priority' => '0.8', 'changefreq' => 'monthly'],
-        ['loc' => route('about'), 'priority' => '0.5', 'changefreq' => 'monthly'],
-        ['loc' => route('privacy'), 'priority' => '0.3', 'changefreq' => 'yearly'],
+        ['loc' => url('/'), 'lastmod' => $latest],
+        ...array_map(fn (array $tool) => [
+            'loc' => route($tool['route']),
+            'lastmod' => $tool['updated'],
+        ], array_values($tools)),
+        ['loc' => route('about'), 'lastmod' => $latest],
+        ['loc' => route('privacy')],
     ];
 
-    $content = view('sitemap', compact('urls'))->render();
-
-    return response($content, 200)
+    return response()
+        ->view('sitemap', compact('urls'))
         ->header('Content-Type', 'application/xml');
 })->name('sitemap');
 
-Route::get('/robots.txt', function () {
-    $content = "User-agent: *\nAllow: /\n\nSitemap: " . route('sitemap');
-
-    return response($content, 200)
-        ->header('Content-Type', 'text/plain');
-});
+Route::get('/llms.txt', function () {
+    return response()
+        ->view('llms', ['tools' => ToolCatalog::all()])
+        ->header('Content-Type', 'text/plain; charset=UTF-8');
+})->name('llms');

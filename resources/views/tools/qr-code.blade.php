@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online QR code generator. Create QR codes for URLs, text, email, phone numbers. Customize colors and size. Download as PNG instantly.')
 @section('meta_keywords', 'qr code generator, create qr code, qr code maker, free qr code, qr code online, generate qr code, custom qr code, qr code download')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "QR Code Generator",
-    "description": "Generate QR codes for URLs, text, and more with customizable colors and sizes",
-    "url": "{{ route('tools.qr-code') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="qrCodeGenerator()" class="space-y-6">
     <div class="flex items-center justify-between">
@@ -322,43 +299,24 @@ function qrCodeGenerator() {
         downloadSVG() {
             if (!this.content) return;
 
-            // Generate SVG using a simple approach
             const size = parseInt(this.size);
-            const moduleCount = this._getModuleCount();
-            const cellSize = size / moduleCount;
-
-            // Create temporary QR to get the modules
-            const tempDiv = document.createElement('div');
-            new QRCode(tempDiv, {
+            const qr = new QRCode(document.createElement('div'), {
                 text: this.content,
                 width: size,
                 height: size,
-                colorDark: this.foreground,
-                colorLight: this.background,
                 correctLevel: QRCode.CorrectLevel[this.errorCorrection]
-            });
+            })._oQRCode;
 
-            // Get the canvas data
-            const canvas = tempDiv.querySelector('canvas');
-            const ctx = canvas.getContext('2d');
+            // One unit per module, so the code is exact at any size or color
+            const count = qr.getModuleCount();
 
-            let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">`;
+            let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${count} ${count}" width="${size}" height="${size}" shape-rendering="crispEdges">`;
             svg += `<rect width="100%" height="100%" fill="${this.background}"/>`;
 
-            // Sample pixels to create SVG rectangles
-            const imageData = ctx.getImageData(0, 0, size, size);
-            const step = Math.max(1, Math.floor(size / moduleCount));
-
-            for (let y = 0; y < size; y += step) {
-                for (let x = 0; x < size; x += step) {
-                    const i = (y * size + x) * 4;
-                    const r = imageData.data[i];
-                    const g = imageData.data[i + 1];
-                    const b = imageData.data[i + 2];
-
-                    // Check if this is a dark module
-                    if (r < 128 && g < 128 && b < 128) {
-                        svg += `<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="${this.foreground}"/>`;
+            for (let row = 0; row < count; row++) {
+                for (let col = 0; col < count; col++) {
+                    if (qr.isDark(row, col)) {
+                        svg += `<rect x="${col}" y="${row}" width="1" height="1" fill="${this.foreground}"/>`;
                     }
                 }
             }
@@ -371,17 +329,6 @@ function qrCodeGenerator() {
             link.href = URL.createObjectURL(blob);
             link.click();
             URL.revokeObjectURL(link.href);
-        },
-
-        _getModuleCount() {
-            // Approximate module count based on content length and error correction
-            const len = this.content.length;
-            if (len <= 25) return 21;
-            if (len <= 47) return 25;
-            if (len <= 77) return 29;
-            if (len <= 114) return 33;
-            if (len <= 154) return 37;
-            return 41;
         },
 
         async copyToClipboard(button) {

@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-12
+
+### Added
+
+- New tools: JSON to TypeScript, Chmod Calculator, Subnet Calculator and HTTP Status Codes.
+- Every tool page now has a guide: definition, steps, worked example, reference table, FAQ and related tools.
+- `llms.txt`, and structured data (`WebApplication`, `BreadcrumbList`, `FAQPage`) for every tool.
+- `robots.txt` is now a static file that names the sitemap. The sitemap includes last-modified dates.
+
+### Changed
+
+- All tool metadata and text lives in `resources/content/tools.php`.
+- `www.` redirects to the canonical host, and canonical URLs always use https.
+- The UUID validator accepts versions 6, 7 and 8.
+- The deploy workflow rebuilds assets when views change, because Tailwind reads its classes from them.
+
+### Fixed
+
+- CSV: rows starting with a quoted field that contains the delimiter were split in the wrong place, as were quoted line breaks.
+- CSV: the tab delimiter had no effect.
+- API: leading and trailing whitespace was removed from input, which gave wrong hashes and encodings.
+- HTML Entity Encoder: a syntax error stopped the whole tool from working.
+- Cron Parser: next run times were missing for schedules more than a week away, and day-of-month and day-of-week are now combined the way cron does.
+- QR Code Generator: SVG downloads are exact, and light foreground colors no longer give an empty file.
+- URLs with a trailing slash redirected to a duplicate page under `/public`.
+
 ## [1.4.1] - 2026-11-14
 
 ### Fixed
@@ -251,6 +277,7 @@ When deploying to a fresh environment, set in the server `.env`:
 - RESTful API endpoints for all tools
 - 146 tests with 386 assertions
 
+[1.5.0]: https://github.com/GhDj/dev-tools/releases/tag/v1.5.0
 [1.4.1]: https://github.com/GhDj/dev-tools/releases/tag/v1.4.1
 [1.4.0]: https://github.com/GhDj/dev-tools/releases/tag/v1.4.0
 [1.3.0]: https://github.com/GhDj/dev-tools/releases/tag/v1.3.0

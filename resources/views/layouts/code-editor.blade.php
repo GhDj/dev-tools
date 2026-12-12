@@ -38,7 +38,7 @@
     </script>
 
     <!-- JSON-LD -->
-    @stack('schema')
+    @include('partials.json-ld', ['schema' => \App\Support\ToolCatalog::schema(\App\Support\ToolCatalog::find('code-editor'))])
 
     <!-- Monaco Editor CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.0/min/vs/editor/editor.main.min.css">
@@ -108,6 +108,27 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
+        }
+
+        /* Guide below the editor */
+        .guide {
+            max-width: 56rem;
+            margin: 0 auto;
+            padding: 3rem 1rem;
+            line-height: 1.6;
+        }
+
+        .guide h1, .guide h2, .guide h3 {
+            margin: 1.5rem 0 0.5rem;
+            line-height: 1.3;
+        }
+
+        .guide ol, .guide ul {
+            padding-left: 1.25rem;
+        }
+
+        .guide a {
+            color: var(--accent);
         }
 
         /* Buttons */

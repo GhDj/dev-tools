@@ -4,34 +4,11 @@
 @section('meta_description', 'Free online JSON formatter, validator, and tree viewer. Format, beautify, minify, validate, repair JSON data and visualize structure with interactive tree view. Copy paths and values easily.')
 @section('meta_keywords', 'json formatter, json validator, json beautifier, json minifier, json tree view, json visualizer, format json online, validate json, json parser, json path, free json tool')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "JSON Parser & Tree Viewer",
-    "description": "Format, minify, validate, repair JSON data and visualize with interactive tree view",
-    "url": "{{ route('tools.json') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="jsonParser()" class="space-y-6">
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">JSON Parser</h1>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">JSON Formatter &amp; Validator</h1>
             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Format, minify, validate, and repair JSON</p>
         </div>
         <a href="{{ route('home') }}" class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">&larr; Back</a>

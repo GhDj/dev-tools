@@ -4,11 +4,34 @@ A collection of developer utilities built with Laravel. No database required, wo
 
 ## Tools Included
 
-1. **CSV Converter** - Convert CSV to JSON, SQL INSERT statements, or PHP arrays
-2. **YAML/JSON Converter** - Bidirectional conversion between YAML and JSON
-3. **Markdown Preview** - Live preview with HTML export
-4. **SQL Formatter** - Format and beautify SQL queries
-5. **Base64 Encoder/Decoder** - Text and file encoding/decoding
+- **CSV Converter** - Convert CSV to JSON, SQL INSERT statements, or PHP arrays
+- **YAML/JSON Converter** - Convert between YAML and JSON formats bidirectionally
+- **JSON Formatter & Validator** - Format, minify, validate, and repair JSON data
+- **JSON to TypeScript** - Generate TypeScript interfaces or types from JSON
+- **Markdown Preview** - Preview Markdown as HTML with export option
+- **SQL Formatter** - Format, beautify, or compress SQL queries
+- **Base64 Encoder** - Encode/decode text and files to/from Base64
+- **UUID Generator** - Generate, validate, and format UUIDs (v4)
+- **Hash Generator** - Generate MD5, SHA-1, SHA-256, SHA-512 hashes
+- **URL Encoder** - Encode/decode URLs and parse URL components
+- **Code Editor** - Write HTML, CSS, JS with live preview
+- **Regex Tester** - Test and debug regular expressions with live matching
+- **Base Converter** - Convert between binary, octal, decimal, and hex
+- **Chmod Calculator** - Convert Unix file permissions between octal and symbolic
+- **Subnet Calculator** - Calculate IPv4 network range, mask, and hosts from CIDR
+- **HTTP Status Codes** - Look up what each HTTP status code means and when to use it
+- **Slug Generator** - Convert text to URL-friendly slugs
+- **Color Picker** - Pick colors and convert between HEX, RGB, HSL, CMYK
+- **QR Code Generator** - Generate QR codes for URLs, text, and more
+- **HTML Entity Encoder** - Encode/decode HTML entities and special characters
+- **Text Case Converter** - Convert text to camelCase, snake_case, and more
+- **Password Generator** - Generate secure random passwords
+- **Lorem Ipsum Generator** - Generate placeholder text for designs
+- **Cron Parser** - Parse and explain cron expressions
+- **JWT Decoder** - Decode and inspect JSON Web Tokens
+- **Timestamp Converter** - Convert Unix timestamps to dates and vice versa
+- **Diff Checker** - Compare two texts and highlight differences
+- **Sort Lines** - Sort, deduplicate, reverse, and shuffle text lines
 
 ## Features
 
@@ -137,6 +160,14 @@ php artisan config:clear
 php artisan route:clear
 php artisan view:clear
 ```
+
+## Adding a Tool
+
+1. Add an entry to `resources/content/tools.php`. The home page, about page, sitemap, `llms.txt`, structured data and on-page guide are generated from it.
+2. Add the route (`tools.{slug}`), controller method and view.
+3. Run `php artisan test`. `DiscoveryTest` checks the guide, the structured data and the API example of every tool.
+
+The site serves one canonical host, set with `APP_CANONICAL_HOST` (default `dev-tools.online`). If you host a copy, set it to your domain and update the sitemap URL in `public/robots.txt`.
 
 ## API Endpoints
 

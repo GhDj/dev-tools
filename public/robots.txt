@@ -1,0 +1,6 @@
+# All crawlers are welcome, including AI search and answer engines.
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://dev-tools.online/sitemap.xml
