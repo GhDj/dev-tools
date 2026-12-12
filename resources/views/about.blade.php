@@ -74,7 +74,7 @@
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Key Features</h2>
             <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2">
                 <li><strong>No signup required</strong> - Use all tools instantly</li>
-                <li><strong>No data stored</strong> - Your input is never saved</li>
+                <li><strong>Input not stored</strong> - What you enter is never saved</li>
                 <li><strong>Fast & reliable</strong> - Built with modern technologies</li>
                 <li><strong>Dark mode</strong> - Easy on the eyes</li>
                 <li><strong>Mobile friendly</strong> - Works on any device</li>

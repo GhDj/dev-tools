@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Sort Lines - Sort, Dedupe, Reverse, Shuffle Text | Dev Tools')
-@section('meta_description', 'Free online line sorter. Sort lines alphabetically, numerically, remove duplicates, reverse order, or shuffle randomly. Fast and private - no data stored.')
+@section('meta_description', 'Free online line sorter. Sort lines alphabetically, numerically, remove duplicates, reverse order, or shuffle randomly. Your text is not stored.')
 @section('meta_keywords', 'sort lines, line sorter, sort text, remove duplicates, dedupe lines, reverse lines, shuffle lines, alphabetical sort, natural sort')
 
 @section('content')
