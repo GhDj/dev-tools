@@ -141,4 +141,12 @@ class UuidServiceTest extends TestCase
 
         $this->service->format('550e8400-e29b-41d4-a716-446655440000', 'invalid-format');
     }
+
+    public function test_validates_version_7(): void
+    {
+        $result = (new UuidService())->validate('017f22e2-79b0-7cc3-98c4-dc0c0c07398f');
+
+        $this->assertTrue($result['valid']);
+        $this->assertSame(7, $result['version']);
+    }
 }

@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,7 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [
+        // Tool input is data: trimming it changes hashes and encodings, and
+        // turns a tab delimiter into an empty string.
+        $middleware->trimStrings(except: [
+            fn (Request $request) => $request->is('api/*'),
+        ]);
+
+        $middleware->web(prepend: [
+            \App\Http\Middleware\CanonicalHost::class,
+        ], append: [
             \Ghdj\VisitorTracker\Middleware\TrackVisitor::class,
         ]);
     })

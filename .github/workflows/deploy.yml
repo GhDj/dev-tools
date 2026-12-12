@@ -57,9 +57,10 @@ jobs:
           fi
 
           # Compiled assets need rebuild + upload when their source or build
-          # config changes. public/build/ filenames are content-hashed by Vite,
+          # config changes. Views count as source: Tailwind only emits the
+          # classes it finds in them. public/build/ filenames are content-hashed by Vite,
           # so leaving stale ones on the server is harmless.
-          if echo "$CHANGED" | grep -qE '^(package(-lock)?\.json|vite\.config\.js|resources/(css|js)/)'; then
+          if echo "$CHANGED" | grep -qE '^(package(-lock)?\.json|vite\.config\.js|resources/(css|js|views)/)'; then
             echo "assets_changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "assets_changed=false" >> "$GITHUB_OUTPUT"

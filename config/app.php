@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Requests to this host and its www. variant are served under one URL.
+    // See App\Http\Middleware\CanonicalHost.
+    'canonical_host' => env('APP_CANONICAL_HOST', 'dev-tools.online'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

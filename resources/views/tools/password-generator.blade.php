@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online secure password generator. Create strong, random passwords with customizable length and character options. Uses cryptographic randomness.')
 @section('meta_keywords', 'password generator, secure password, random password, strong password, password creator, crypto random, password tool')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "Password Generator",
-    "description": "Generate secure random passwords with customizable options",
-    "url": "{{ route('tools.password') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="passwordGenerator()" class="space-y-6">
     <div class="flex items-center justify-between">

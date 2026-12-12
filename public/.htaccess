@@ -15,8 +15,10 @@
 
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    # (THE_REQUEST, not REQUEST_URI: the latter leaks /public when the root
+    # .htaccess has already rewritten the request into this folder)
+    RewriteCond %{THE_REQUEST} \s/+([^?\s]+?)/+[?\s]
+    RewriteRule ^ /%1 [L,NE,R=301]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

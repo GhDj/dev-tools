@@ -145,4 +145,11 @@ class HashApiTest extends TestCase
 
         $response->assertUnprocessable();
     }
+
+    public function test_surrounding_whitespace_is_part_of_the_input(): void
+    {
+        $this->postJson('/api/v1/hash/generate', ['input' => " a\n", 'algorithm' => 'md5'])
+            ->assertOk()
+            ->assertJson(['hash' => md5(" a\n"), 'input_length' => 3]);
+    }
 }

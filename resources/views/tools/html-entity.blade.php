@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online HTML entity encoder and decoder. Convert special characters to HTML entities and decode them back. Supports named and numeric entities.')
 @section('meta_keywords', 'html entity encoder, html entity decoder, encode html, decode html entities, html special characters, free html tool')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "HTML Entity Encoder/Decoder",
-    "description": "Encode special characters to HTML entities or decode HTML entities back to text",
-    "url": "{{ route('tools.html-entity') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="htmlEntityTool()" class="space-y-6">
     <div class="flex items-center justify-between">
@@ -265,10 +242,10 @@ function htmlEntityTool() {
             punctuation: [
                 { char: '–', named: '&ndash;', numeric: '&#8211;', hex: '&#x2013;', code: 8211, description: 'En dash' },
                 { char: '—', named: '&mdash;', numeric: '&#8212;', hex: '&#x2014;', code: 8212, description: 'Em dash' },
-                { char: '"', named: '&ldquo;', numeric: '&#8220;', hex: '&#x201C;', code: 8220, description: 'Left double quote' },
-                { char: '"', named: '&rdquo;', numeric: '&#8221;', hex: '&#x201D;', code: 8221, description: 'Right double quote' },
-                { char: ''', named: '&lsquo;', numeric: '&#8216;', hex: '&#x2018;', code: 8216, description: 'Left single quote' },
-                { char: ''', named: '&rsquo;', numeric: '&#8217;', hex: '&#x2019;', code: 8217, description: 'Right single quote' },
+                { char: '\u201C', named: '&ldquo;', numeric: '&#8220;', hex: '&#x201C;', code: 8220, description: 'Left double quote' },
+                { char: '\u201D', named: '&rdquo;', numeric: '&#8221;', hex: '&#x201D;', code: 8221, description: 'Right double quote' },
+                { char: '\u2018', named: '&lsquo;', numeric: '&#8216;', hex: '&#x2018;', code: 8216, description: 'Left single quote' },
+                { char: '\u2019', named: '&rsquo;', numeric: '&#8217;', hex: '&#x2019;', code: 8217, description: 'Right single quote' },
                 { char: '…', named: '&hellip;', numeric: '&#8230;', hex: '&#x2026;', code: 8230, description: 'Horizontal ellipsis' },
                 { char: '•', named: '&bull;', numeric: '&#8226;', hex: '&#x2022;', code: 8226, description: 'Bullet' },
                 { char: '·', named: '&middot;', numeric: '&#183;', hex: '&#xB7;', code: 183, description: 'Middle dot' },
@@ -322,10 +299,10 @@ function htmlEntityTool() {
             '¢': '&cent;',
             '–': '&ndash;',
             '—': '&mdash;',
-            '"': '&ldquo;',
-            '"': '&rdquo;',
-            ''': '&lsquo;',
-            ''': '&rsquo;',
+            '\u201C': '&ldquo;',
+            '\u201D': '&rdquo;',
+            '\u2018': '&lsquo;',
+            '\u2019': '&rsquo;',
             '…': '&hellip;',
             '•': '&bull;',
             '±': '&plusmn;',
