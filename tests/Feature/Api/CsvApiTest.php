@@ -85,4 +85,16 @@ class CsvApiTest extends TestCase
         $result = json_decode($response->json('result'), true);
         $this->assertEquals('John', $result[0]['name']);
     }
+
+    public function test_tab_delimiter_is_not_trimmed_away(): void
+    {
+        $response = $this->postJson('/api/v1/csv/convert', [
+            'csv' => "a\tb\n1\t2",
+            'format' => 'json',
+            'delimiter' => "\t",
+        ]);
+
+        $response->assertOk();
+        $this->assertSame([['a' => '1', 'b' => '2']], json_decode($response->json('result'), true));
+    }
 }

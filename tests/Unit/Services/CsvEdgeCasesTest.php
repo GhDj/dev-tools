@@ -327,4 +327,18 @@ class CsvEdgeCasesTest extends TestCase
 
         $this->assertEquals(3, substr_count($sql, 'INSERT INTO'));
     }
+
+    public function test_row_starting_with_quoted_field_containing_delimiter(): void
+    {
+        $result = $this->service->parse("name,age\n\"Smith, John\",30");
+
+        $this->assertSame([['name', 'age'], ['Smith, John', '30']], $result);
+    }
+
+    public function test_newline_in_quoted_field_that_is_not_first(): void
+    {
+        $result = $this->service->parse("id,note\n1,\"two\nlines\"");
+
+        $this->assertSame([['id', 'note'], ['1', "two\nlines"]], $result);
+    }
 }

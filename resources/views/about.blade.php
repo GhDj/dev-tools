@@ -60,62 +60,14 @@
 
         <section>
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Available Tools</h2>
-            <div class="grid gap-3 sm:grid-cols-2">
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">CSV Converter</span>
-                </div>
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">YAML/JSON Converter</span>
-                </div>
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">JSON Parser & Formatter</span>
-                </div>
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">Markdown Preview</span>
-                </div>
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">SQL Formatter</span>
-                </div>
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">Base64 Encoder/Decoder</span>
-                </div>
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">UUID Generator</span>
-                </div>
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">Hash Generator</span>
-                </div>
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-gray-700 dark:text-gray-300">URL Encoder/Decoder</span>
-                </div>
-            </div>
+            <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2">
+                @foreach(\App\Support\ToolCatalog::all() as $listed)
+                <li>
+                    <a href="{{ route($listed['route']) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ $listed['name'] }}</a>:
+                    {{ $listed['description'] }}
+                </li>
+                @endforeach
+            </ul>
         </section>
 
         <section>

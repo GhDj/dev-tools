@@ -6,14 +6,21 @@ class CsvConverterService
 {
     public function parse(string $csv, string $delimiter = ','): array
     {
-        $lines = str_getcsv($csv, "\n", '"', '');
+        // Let fgetcsv find the record boundaries: splitting into lines first
+        // breaks quoted fields that contain the delimiter or a newline.
+        $stream = fopen('php://temp', 'r+');
+        fwrite($stream, $csv);
+        rewind($stream);
+
         $result = [];
 
-        foreach ($lines as $line) {
-            if ($line !== null && trim($line) !== '') {
-                $result[] = str_getcsv($line, $delimiter, '"', '\\');
+        while (($row = fgetcsv($stream, null, $delimiter, '"', '')) !== false) {
+            if (trim(implode('', $row)) !== '' || count($row) > 1) {
+                $result[] = $row;
             }
         }
+
+        fclose($stream);
 
         return $result;
     }

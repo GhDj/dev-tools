@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online diff checker. Compare two texts side by side, highlight differences, and see additions, deletions, and changes. Perfect for code review.')
 @section('meta_keywords', 'diff checker, text compare, diff tool, compare files, code diff, text difference, online diff')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "Diff Checker",
-    "description": "Compare two texts and highlight differences",
-    "url": "{{ route('tools.diff') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="diffChecker()" class="space-y-6">
     <div class="flex items-center justify-between">

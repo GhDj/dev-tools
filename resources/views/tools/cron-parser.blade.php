@@ -4,29 +4,6 @@
 @section('meta_description', 'Free online cron expression parser. Understand cron syntax, validate expressions, see next run times, and get human-readable explanations of your cron schedules.')
 @section('meta_keywords', 'cron parser, cron expression, cron validator, cron schedule, crontab, cron syntax, cron job, cron generator, cron explainer, cron next run')
 
-@push('schema')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "Cron Expression Parser",
-    "description": "Parse and explain cron expressions with next run times",
-    "url": "{{ route('tools.cron') }}",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any",
-    "offers": {
-        "@@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "author": {
-        "@@type": "Person",
-        "name": "Ghabri Djalel"
-    }
-}
-</script>
-@endpush
-
 @section('content')
 <div x-data="cronParser()" class="space-y-6">
     <div class="flex items-center justify-between">
@@ -449,14 +426,18 @@ function cronParser() {
 
             // Day of week
             if (dayOfWeek !== '*') {
+                // Either day field may match when both are restricted
+                const either = !dayOfMonth.startsWith('*') && !dayOfWeek.startsWith('*');
+                desc += either ? ', or ' : ', ';
+
                 if (dayOfWeek.includes('-')) {
                     const [start, end] = dayOfWeek.split('-');
-                    desc += `, ${this.getDayName(start)} through ${this.getDayName(end)}`;
+                    desc += `${this.getDayName(start)} through ${this.getDayName(end)}`;
                 } else if (dayOfWeek.includes(',')) {
                     const days = dayOfWeek.split(',').map(d => this.getDayName(d));
-                    desc += `, on ${days.join(', ')}`;
+                    desc += `on ${days.join(', ')}`;
                 } else {
-                    desc += `, on ${this.getDayName(dayOfWeek)}`;
+                    desc += `on ${this.getDayName(dayOfWeek)}`;
                 }
             }
 
@@ -464,38 +445,51 @@ function cronParser() {
         },
 
         calculateNextRuns(parts) {
+            const [minute, hour] = parts;
             const runs = [];
-            const now = new Date();
-            let current = new Date(now);
+            const start = new Date();
+            start.setSeconds(0, 0);
+            start.setMinutes(start.getMinutes() + 1);
 
-            // Limit iterations to prevent infinite loops
-            let iterations = 0;
-            const maxIterations = 10000;
+            // Walk day by day so monthly, yearly and leap-day schedules resolve.
+            const maxDays = 366 * 25;
 
-            while (runs.length < 5 && iterations < maxIterations) {
-                iterations++;
-                current = new Date(current.getTime() + 60000); // Add 1 minute
-                current.setSeconds(0);
-                current.setMilliseconds(0);
+            for (let d = 0; d < maxDays && runs.length < 5; d++) {
+                const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + d);
+                if (!this.matchesDay(day, parts)) continue;
 
-                if (this.matchesCron(current, parts)) {
-                    runs.push(this.formatDate(current));
+                for (let h = 0; h < 24 && runs.length < 5; h++) {
+                    if (!this.matchesField(h, hour, 0, 23)) continue;
+
+                    for (let m = 0; m < 60 && runs.length < 5; m++) {
+                        if (!this.matchesField(m, minute, 0, 59)) continue;
+
+                        const run = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
+                        // Skip past times and hours that don't exist (DST change)
+                        if (run >= start && run.getHours() === h) {
+                            runs.push(this.formatDate(run));
+                        }
+                    }
                 }
             }
 
             this.nextRuns = runs;
         },
 
-        matchesCron(date, parts) {
-            const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
+        matchesDay(date, parts) {
+            const [, , dayOfMonth, month, dayOfWeek] = parts;
 
-            if (!this.matchesField(date.getMinutes(), minute, 0, 59)) return false;
-            if (!this.matchesField(date.getHours(), hour, 0, 23)) return false;
-            if (!this.matchesField(date.getDate(), dayOfMonth, 1, 31)) return false;
             if (!this.matchesField(date.getMonth() + 1, month, 1, 12)) return false;
-            if (!this.matchesField(date.getDay(), dayOfWeek, 0, 6)) return false;
 
-            return true;
+            const domMatch = this.matchesField(date.getDate(), dayOfMonth, 1, 31);
+            const dowMatch = this.matchesField(date.getDay(), dayOfWeek, 0, 6);
+
+            // Standard cron: when both day fields are restricted, either may match.
+            if (!dayOfMonth.startsWith('*') && !dayOfWeek.startsWith('*')) {
+                return domMatch || dowMatch;
+            }
+
+            return domMatch && dowMatch;
         },
 
         matchesField(value, pattern, min, max) {
