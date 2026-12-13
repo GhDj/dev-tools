@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CanonicalHost::class,
         ], append: [
             \Ghdj\VisitorTracker\Middleware\TrackVisitor::class,
+            \App\Http\Middleware\VisitorPrivacy::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
