@@ -210,7 +210,7 @@ return [
         | - Referrer domain
         |
         */
-        'gdpr_safe_mode' => env('VISITOR_TRACKER_GDPR_SAFE', false),
+        'gdpr_safe_mode' => env('VISITOR_TRACKER_GDPR_SAFE', true),
 
         'anonymize_ip' => env('VISITOR_TRACKER_ANONYMIZE_IP', false),
         'respect_dnt' => env('VISITOR_TRACKER_RESPECT_DNT', true), // Do Not Track header
@@ -221,7 +221,8 @@ return [
     | Data Retention
     |--------------------------------------------------------------------------
     |
-    | How long to keep visitor data. Set to null for indefinite retention.
+    | How long to keep visitor data. Older records are deleted once a day by
+    | App\Http\Middleware\VisitorPrivacy. Set to 0 to keep them.
     |
     */
     'retention' => [

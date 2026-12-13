@@ -40,7 +40,7 @@
             Back to Tools
         </a>
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Privacy Policy</h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">Last updated: December 12, 2026</p>
+        <p class="mt-2 text-gray-600 dark:text-gray-400">Last updated: December 13, 2026</p>
     </div>
 
     <div class="bg-white dark:bg-dark-card rounded-xl shadow-sm border border-gray-200 dark:border-dark-border p-6 sm:p-8 space-y-8">
@@ -51,7 +51,7 @@
                 Dev Tools is committed to protecting your privacy. This policy explains how we handle information when you use our free online developer utilities at <strong>dev-tools.online</strong>.
             </p>
             <p class="text-gray-700 dark:text-gray-300 mt-3">
-                <strong>The short version:</strong> What you type into the tools is not stored. We do use cookies and collect statistics about page visits, including through Google Analytics.
+                <strong>The short version:</strong> What you type into the tools is not stored. We collect limited statistics about page visits. Google Analytics is used only if you accept it.
             </p>
         </section>
 
@@ -80,7 +80,7 @@
         <section>
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Local Storage</h2>
             <p class="text-gray-700 dark:text-gray-300">
-                We use your browser's local storage only to remember your theme preference (dark/light mode). This data never leaves your device and can be cleared by clearing your browser data.
+                We use your browser's local storage only to remember your theme preference (dark/light mode) and your choice about Google Analytics. This data never leaves your device and can be cleared by clearing your browser data.
             </p>
         </section>
 
@@ -113,12 +113,18 @@
                 To find that location, our server sends your full IP address to <strong>{{ $geoProvider }}</strong> and keeps the result for {{ $tracker['geolocation']['cache_days'] }} days to avoid repeated lookups.
             </p>
             @endif
+            @if ((int) $tracker['retention']['days'] > 0)
+            <p class="text-gray-700 dark:text-gray-300 mt-3">
+                Records are deleted automatically once they are more than {{ (int) $tracker['retention']['days'] }} days old.
+            </p>
+            @else
             <p class="text-gray-700 dark:text-gray-300 mt-3">
                 We do not currently delete these records on a fixed schedule.
             </p>
+            @endif
             @if ($tracker['privacy']['respect_dnt'])
             <p class="text-gray-700 dark:text-gray-300 mt-3">
-                If your browser sends a Do Not Track or Global Privacy Control signal, our own statistics do not record your visit. This does not affect Google Analytics.
+                If your browser sends a Do Not Track or Global Privacy Control signal, our own statistics do not record your visit.
             </p>
             @endif
             @else
@@ -131,10 +137,10 @@
         <section>
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Google Analytics</h2>
             <p class="text-gray-700 dark:text-gray-300">
-                We also use Google Analytics. It loads a script from Google and sets its own cookies. Google receives information such as the pages you visit, your browser and device, your approximate location and the site that referred you.
+                If you accept, we also use Google Analytics. Nothing is loaded from Google Analytics until then. Once accepted, it loads a script from Google and sets its own cookies, and Google receives information such as the pages you visit, your browser and device, your approximate location and the site that referred you.
             </p>
             <p class="text-gray-700 dark:text-gray-300 mt-3">
-                You can opt out with <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">Google's browser add-on</a> or by blocking the script with a content blocker. The tools work without it.
+                You can <button type="button" data-analytics-settings class="cursor-pointer text-indigo-600 dark:text-indigo-400 hover:underline">change your choice</button> at any time. Declining also removes the Google Analytics cookies from this site. If your browser sends a Do Not Track or Global Privacy Control signal, we treat it as a no and do not ask.
             </p>
         </section>
 
@@ -148,7 +154,7 @@
                 @if ($tracker['enabled'] && ! $gdprSafe)
                 <li><strong>{{ $tracker['cookie']['name'] }}</strong> - a random identifier for our visitor statistics; it expires after {{ intdiv($tracker['cookie']['expiration'], 1440) }} days</li>
                 @endif
-                <li><strong>_ga</strong> and <strong>_ga_*</strong> - set by Google Analytics to tell visitors apart; they last up to two years</li>
+                <li><strong>_ga</strong> and <strong>_ga_*</strong> - set by Google Analytics to tell visitors apart, only if you accept; they last up to two years</li>
             </ul>
             <p class="text-gray-700 dark:text-gray-300 mt-3">
                 You can delete or block cookies in your browser settings.
@@ -162,7 +168,7 @@
             </p>
             <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mt-3">
                 <li><strong>Cloudflare</strong> - delivers and protects the site, and hosts code libraries used by the Code Editor and QR Code Generator (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">privacy policy</a>)</li>
-                <li><strong>Google Analytics</strong> - usage statistics (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">privacy policy</a>)</li>
+                <li><strong>Google Analytics</strong> - usage statistics, only if you accept (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">privacy policy</a>)</li>
                 <li><strong>Our hosting provider, OVHcloud</strong> - runs the server and may keep access logs</li>
                 @if ($geolocation)
                 <li><strong>{{ $geoProvider }}</strong> - receives your IP address only, to look up its location</li>
