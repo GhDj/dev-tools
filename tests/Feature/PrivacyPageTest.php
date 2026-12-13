@@ -17,6 +17,7 @@ class PrivacyPageTest extends TestCase
             'visitor-tracker.exclude.paths' => ['*'],
             'visitor-tracker.geolocation.enabled' => true,
             'visitor-tracker.geolocation.provider' => 'ip-api',
+            'visitor-tracker.retention.days' => 90,
             'visitor-tracker.privacy.gdpr_safe_mode' => false,
             'visitor-tracker.privacy.anonymize_ip' => false,
             'visitor-tracker.privacy.respect_dnt' => true,
@@ -30,6 +31,7 @@ class PrivacyPageTest extends TestCase
             ->assertSee('<strong>visitor_tracker</strong>', false)
             ->assertSee('ip-api.com')
             ->assertSee('Google Analytics')
+            ->assertSee('more than 90 days old')
             ->assertDontSee('use tracking cookies')
             ->assertDontSee('store your IP address');
     }

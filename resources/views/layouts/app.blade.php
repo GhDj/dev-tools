@@ -40,15 +40,6 @@
     <meta name="twitter:title" content="@yield('title', 'Dev Tools - Free Online Developer Utilities')">
     <meta name="twitter:description" content="@yield('meta_description', 'Free online developer tools for JSON formatting, CSV conversion, Base64 encoding, UUID generation, and more.')">
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-99SGEVL1J9"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'G-99SGEVL1J9');
-    </script>
     <!-- JSON-LD Structured Data -->
     @if($tool)
         @include('partials.json-ld', ['schema' => \App\Support\ToolCatalog::schema($tool)])
@@ -133,8 +124,9 @@
                 <div class="flex items-center space-x-4">
                     <a href="{{ route('about') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">About</a>
                     <a href="{{ route('privacy') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Privacy</a>
+                    <button type="button" data-analytics-settings class="cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Cookies</button>
                     <a href="https://github.com/GhDj/dev-tools" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">GitHub</a>
-                    <span class="text-gray-500 dark:text-gray-500">v1.5.0</span>
+                    <span class="text-gray-500 dark:text-gray-500">v1.5.1</span>
                 </div>
             </div>
         </div>
@@ -194,5 +186,7 @@
         };
     </script>
     @stack('scripts')
+
+    @include('partials.analytics-consent')
 </body>
 </html>

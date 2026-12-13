@@ -28,14 +28,6 @@
     <meta name="twitter:title" content="@yield('title', 'Code Editor | Dev Tools')">
     <meta name="twitter:description" content="@yield('meta_description')">
 
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-99SGEVL1J9"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-99SGEVL1J9');
-    </script>
 
     <!-- JSON-LD -->
     @include('partials.json-ld', ['schema' => \App\Support\ToolCatalog::schema(\App\Support\ToolCatalog::find('code-editor'))])
@@ -687,5 +679,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.0/min/vs/loader.min.js"></script>
 
     @stack('scripts')
+
+    @include('partials.analytics-consent')
 </body>
 </html>

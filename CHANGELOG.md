@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-12-13
+
+### Changed
+
+- Visitor statistics use the tracker's GDPR safe mode by default: no IP address, full user agent or precise location is stored, and the one-year cookie is no longer set. Set `VISITOR_TRACKER_GDPR_SAFE=false` to go back.
+- Google Analytics loads only after the visitor accepts. The choice can be changed from the footer or the privacy page.
+
+### Added
+
+- Visitor records older than `VISITOR_TRACKER_RETENTION_DAYS` (90 by default) are deleted once a day.
+
+### Fixed
+
+- The old one-year visitor cookie is removed from browsers that still have it.
+
 ## [1.5.0] - 2026-12-12
 
 ### Added
@@ -278,6 +293,7 @@ When deploying to a fresh environment, set in the server `.env`:
 - RESTful API endpoints for all tools
 - 146 tests with 386 assertions
 
+[1.5.1]: https://github.com/GhDj/dev-tools/releases/tag/v1.5.1
 [1.5.0]: https://github.com/GhDj/dev-tools/releases/tag/v1.5.0
 [1.4.1]: https://github.com/GhDj/dev-tools/releases/tag/v1.4.1
 [1.4.0]: https://github.com/GhDj/dev-tools/releases/tag/v1.4.0
