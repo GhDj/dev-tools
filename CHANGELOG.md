@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-24
 
 ### Security
 
@@ -326,6 +326,7 @@ When deploying to a fresh environment, set in the server `.env`:
 - RESTful API endpoints for all tools
 - 146 tests with 386 assertions
 
+[1.6.0]: https://github.com/GhDj/dev-tools/releases/tag/v1.6.0
 [1.5.1]: https://github.com/GhDj/dev-tools/releases/tag/v1.5.1
 [1.5.0]: https://github.com/GhDj/dev-tools/releases/tag/v1.5.0
 [1.4.1]: https://github.com/GhDj/dev-tools/releases/tag/v1.4.1
