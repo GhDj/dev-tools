@@ -162,4 +162,26 @@ class UrlApiTest extends TestCase
 
         $response->assertUnprocessable();
     }
+
+    public function test_decode_reports_bytes_that_are_not_utf8(): void
+    {
+        $response = $this->postJson('/api/v1/url/decode', [
+            'input' => 'caf%E9',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJson(['success' => false]);
+        $this->assertStringContainsString('UTF-8', $response->json('error'));
+    }
+
+    public function test_parse_accepts_query_bytes_that_are_not_utf8(): void
+    {
+        $response = $this->postJson('/api/v1/url/parse', [
+            'url' => 'https://example.com?q=caf%E9',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('components.query', 'q=caf%E9')
+            ->assertJsonPath('components.query_params.q', "caf\u{FFFD}");
+    }
 }

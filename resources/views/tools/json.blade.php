@@ -193,7 +193,7 @@
                 class="w-full h-80 p-3 border border-gray-300 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-bg text-gray-900 dark:text-gray-100 overflow-auto font-mono text-sm"
             >
                 <template x-if="treeData !== null">
-                    <div x-html="renderTree(treeData, '$')"></div>
+                    <div x-html="renderTree(treeData, '$')" @click="handleTreeClick($event)"></div>
                 </template>
                 <template x-if="treeData === null && !treeError">
                     <p class="text-gray-400 dark:text-gray-500">Click "Tree View" to visualize JSON structure...</p>
@@ -222,10 +222,10 @@
 
 @push('scripts')
 <script>
-// Global reference for tree view interactions
-window.jsonParserInstance = null;
-
 function jsonParser() {
+    // Values shown in the tree, by path, for the copy buttons
+    const treeValues = new Map();
+
     return {
         input: '',
         output: '',
@@ -237,10 +237,6 @@ function jsonParser() {
         treeError: '',
         expandedNodes: new Set(),
         copyNotification: '',
-
-        init() {
-            window.jsonParserInstance = this;
-        },
 
         clearValidation() {
             this.validation = null;
@@ -292,6 +288,28 @@ function jsonParser() {
             }
         },
 
+        // Keys that are not plain identifiers use bracket notation, so that the
+        // key "a.b" and the nested keys a > b do not share a path.
+        childPath(path, key) {
+            return /^[A-Za-z_$][\w$]*$/.test(key) ? `${path}.${key}` : `${path}[${JSON.stringify(key)}]`;
+        },
+
+        // Paths come from pasted JSON: keep them in escaped data attributes and
+        // never in inline handlers, where a key could run as code.
+        treeButton(action, path, attributes, content) {
+            return `<button type="button" data-tree-action="${action}" data-path="${this.escapeHtml(path)}" ${attributes}>${content}</button>`;
+        },
+
+        handleTreeClick(event) {
+            const button = event.target.closest('[data-tree-action]');
+            if (!button) return;
+
+            const { treeAction, path } = button.dataset;
+            if (treeAction === 'toggle') this.toggleNode(path);
+            if (treeAction === 'copy-path') this.copyPath(path);
+            if (treeAction === 'copy-value') this.copyValue(treeValues.get(path));
+        },
+
         toggleNode(path) {
             if (this.expandedNodes.has(path)) {
                 this.expandedNodes.delete(path);
@@ -316,7 +334,7 @@ function jsonParser() {
                     });
                 } else {
                     Object.keys(data).forEach(key => {
-                        const childPath = `${path}.${key}`;
+                        const childPath = this.childPath(path, key);
                         this.collectAllPaths(data[key], childPath);
                     });
                 }
@@ -381,15 +399,14 @@ function jsonParser() {
         escapeHtml(str) {
             const div = document.createElement('div');
             div.textContent = str;
-            return div.innerHTML;
+            return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         },
 
         formatValue(value) {
             const type = this.getType(value);
             if (type === 'string') {
-                const escaped = this.escapeHtml(value);
-                const truncated = escaped.length > 50 ? escaped.substring(0, 50) + '...' : escaped;
-                return `"${truncated}"`;
+                const truncated = value.length > 50 ? value.substring(0, 50) + '...' : value;
+                return `"${this.escapeHtml(truncated)}"`;
             }
             if (type === 'null') return 'null';
             if (type === 'boolean') return value ? 'true' : 'false';
@@ -398,6 +415,9 @@ function jsonParser() {
         },
 
         renderTree(data, path, depth = 0) {
+            if (depth === 0) treeValues.clear();
+            treeValues.set(path, data);
+
             const type = this.getType(data);
             const isExpanded = this.expandedNodes.has(path);
             const indent = depth * 16;
@@ -416,11 +436,10 @@ function jsonParser() {
             // Toggle button and bracket
             html += `<span class="inline-flex items-center">`;
             if (count > 0) {
-                html += `<button onclick="window.jsonParserInstance.toggleNode('${path}')" class="w-4 h-4 mr-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none">`;
-                html += isExpanded
+                const icon = isExpanded
                     ? `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`
                     : `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>`;
-                html += `</button>`;
+                html += this.treeButton('toggle', path, `class="w-4 h-4 mr-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none" aria-expanded="${isExpanded}" aria-label="Toggle"`, icon);
             } else {
                 html += `<span class="w-4 h-4 mr-1"></span>`;
             }
@@ -429,8 +448,8 @@ function jsonParser() {
             html += `<span class="text-gray-400 text-xs ml-1">${count} ${isArray ? 'items' : 'keys'}</span>`;
 
             // Copy buttons
-            html += `<button onclick="window.jsonParserInstance.copyPath('${path}')" class="ml-2 text-gray-400 hover:text-indigo-500 text-xs" title="Copy path">path</button>`;
-            html += `<button onclick="window.jsonParserInstance.copyValue(${this.escapeHtml(JSON.stringify(data))})" class="ml-1 text-gray-400 hover:text-indigo-500 text-xs" title="Copy value">value</button>`;
+            html += this.treeButton('copy-path', path, `class="ml-2 text-gray-400 hover:text-indigo-500 text-xs" title="Copy path"`, 'path');
+            html += this.treeButton('copy-value', path, `class="ml-1 text-gray-400 hover:text-indigo-500 text-xs" title="Copy value"`, 'value');
 
             html += `</span></div>`;
 
@@ -448,13 +467,13 @@ function jsonParser() {
                             html += this.renderTree(item, childPath, depth + 1);
                         } else {
                             html += `<span class="${this.getTypeColor(childType)}">${this.formatValue(item)}</span>`;
-                            html += `<button onclick="window.jsonParserInstance.copyPath('${childPath}')" class="ml-2 text-gray-400 hover:text-indigo-500 text-xs opacity-0 group-hover:opacity-100" title="Copy path">path</button>`;
+                            html += this.treeButton('copy-path', childPath, `class="ml-2 text-gray-400 hover:text-indigo-500 text-xs opacity-0 group-hover:opacity-100" title="Copy path"`, 'path');
                             html += `</div>`;
                         }
                     });
                 } else {
                     Object.entries(data).forEach(([key, value]) => {
-                        const childPath = `${path}.${key}`;
+                        const childPath = this.childPath(path, key);
                         const childType = this.getType(value);
                         html += `<div style="padding-left: ${indent + 16}px;" class="tree-item flex items-start py-0.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">`;
                         html += `<span class="text-indigo-600 dark:text-indigo-400 mr-2">"${this.escapeHtml(key)}":</span>`;
@@ -464,7 +483,7 @@ function jsonParser() {
                             html += this.renderTree(value, childPath, depth + 1);
                         } else {
                             html += `<span class="${this.getTypeColor(childType)}">${this.formatValue(value)}</span>`;
-                            html += `<button onclick="window.jsonParserInstance.copyPath('${childPath}')" class="ml-2 text-gray-400 hover:text-indigo-500 text-xs" title="Copy path">path</button>`;
+                            html += this.treeButton('copy-path', childPath, `class="ml-2 text-gray-400 hover:text-indigo-500 text-xs" title="Copy path"`, 'path');
                             html += `</div>`;
                         }
                     });
@@ -486,8 +505,8 @@ function jsonParser() {
         renderLeaf(data, path, type) {
             let html = `<div class="tree-leaf flex items-center py-0.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">`;
             html += `<span class="${this.getTypeColor(type)}">${this.formatValue(data)}</span>`;
-            html += `<button onclick="window.jsonParserInstance.copyPath('${path}')" class="ml-2 text-gray-400 hover:text-indigo-500 text-xs" title="Copy path">path</button>`;
-            html += `<button onclick="window.jsonParserInstance.copyValue(${JSON.stringify(JSON.stringify(data))})" class="ml-1 text-gray-400 hover:text-indigo-500 text-xs" title="Copy value">value</button>`;
+            html += this.treeButton('copy-path', path, `class="ml-2 text-gray-400 hover:text-indigo-500 text-xs" title="Copy path"`, 'path');
+            html += this.treeButton('copy-value', path, `class="ml-1 text-gray-400 hover:text-indigo-500 text-xs" title="Copy value"`, 'value');
             html += `</div>`;
             return html;
         },

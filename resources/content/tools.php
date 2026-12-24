@@ -77,7 +77,7 @@ return [
         'description' => 'Format, minify, validate, and repair JSON data',
         'icon' => 'json',
         'runs' => 'server',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What does the JSON Formatter do?',
         'answer' => 'The JSON Formatter pretty-prints, minifies, validates and sorts JSON, and shows it as an interactive tree whose paths and values can be copied. It can also repair JSON that is invalid only because of trailing commas.',
         'steps' => [
@@ -200,7 +200,7 @@ return [
         'description' => 'Encode/decode text and files to/from Base64',
         'icon' => 'lock',
         'runs' => 'server',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is Base64?',
         'answer' => 'Base64 is an encoding that represents binary data with 64 printable ASCII characters, so it can travel through text-only channels such as JSON, email and data URLs. This tool encodes and decodes text, and converts files up to 5 MB into Base64 data URLs.',
         'steps' => [
@@ -301,7 +301,7 @@ return [
         'description' => 'Encode/decode URLs and parse URL components',
         'icon' => 'link',
         'runs' => 'server',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is URL encoding?',
         'answer' => 'URL encoding, or percent-encoding, replaces characters that are not allowed in a URL with `%` and their byte value in hexadecimal, so a space becomes `%20`. This tool encodes and decodes text and splits a URL into scheme, host, port, path, query parameters and fragment.',
         'steps' => [
@@ -361,7 +361,7 @@ return [
         'description' => 'Test and debug regular expressions with live matching',
         'icon' => 'regex',
         'runs' => 'browser',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is the Regex Tester?',
         'answer' => 'The Regex Tester runs a regular expression against your text as you type, highlights every match and lists its position and capture groups. It uses the JavaScript regex engine of your browser and supports the `g`, `i`, `m`, `s` and `u` flags.',
         'steps' => [
@@ -599,7 +599,7 @@ return [
         'description' => 'Generate QR codes for URLs, text, and more',
         'icon' => 'qrcode',
         'runs' => 'browser',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is the QR Code Generator?',
         'answer' => 'The QR Code Generator creates static QR codes for links, text, email addresses, phone numbers, SMS messages and Wi-Fi logins. You can set the size, colors and error correction level and download the code as PNG or SVG.',
         'steps' => [

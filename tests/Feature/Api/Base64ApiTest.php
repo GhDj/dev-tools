@@ -113,4 +113,19 @@ class Base64ApiTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['file']);
     }
+
+    public function test_decode_bytes_that_are_not_utf8_as_hex(): void
+    {
+        $response = $this->postJson('/api/v1/base64/decode', [
+            'input' => 'iVBORw0KGgo=', // PNG signature
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'result' => '89504e470d0a1a0a',
+                'encoding' => 'hex',
+                'is_binary' => true,
+            ]);
+    }
 }

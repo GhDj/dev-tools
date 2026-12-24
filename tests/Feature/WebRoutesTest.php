@@ -640,4 +640,12 @@ class WebRoutesTest extends TestCase
             $response->assertSee('csrf-token', false);
         }
     }
+
+    public function test_json_tree_has_no_inline_handlers(): void
+    {
+        // Keys of pasted JSON end up in the tree markup, so an inline handler could run them
+        $this->get('/tools/json')
+            ->assertStatus(200)
+            ->assertDontSee('onclick=', false);
+    }
 }

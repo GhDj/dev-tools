@@ -31,9 +31,19 @@ class UrlEncoderService
 
     public function decode(string $input): array
     {
+        $decoded = rawurldecode($input);
+
+        // JSON can only carry UTF-8
+        if (!mb_check_encoding($decoded, 'UTF-8')) {
+            return [
+                'success' => false,
+                'error' => 'The decoded bytes are not valid UTF-8. The text may be incomplete or use another encoding, such as ISO-8859-1.',
+            ];
+        }
+
         return [
             'success' => true,
-            'result' => rawurldecode($input),
+            'result' => $decoded,
         ];
     }
 

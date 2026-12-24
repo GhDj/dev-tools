@@ -167,7 +167,7 @@
                 These services receive your IP address and browser details when you use the site:
             </p>
             <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mt-3">
-                <li><strong>Cloudflare</strong> - delivers and protects the site, and hosts code libraries used by the Code Editor and QR Code Generator (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">privacy policy</a>)</li>
+                <li><strong>Cloudflare</strong> - delivers and protects the site, and hosts code libraries used by the Code Editor (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">privacy policy</a>)</li>
                 <li><strong>Google Analytics</strong> - usage statistics, only if you accept (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">privacy policy</a>)</li>
                 <li><strong>Our hosting provider, OVHcloud</strong> - runs the server and may keep access logs</li>
                 @if ($geolocation)
