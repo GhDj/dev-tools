@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- JSON tree view: keys in pasted JSON could run as JavaScript. Tree buttons no longer use inline handlers.
+
+### Changed
+
+- QR codes are generated with `qrcode-generator`, bundled with the site, instead of `qrcodejs` from a CDN.
+- `POST /api/v1/base64/decode` also returns `encoding`: `utf-8`, or `hex` when the decoded bytes are not valid UTF-8.
+- JSON tree paths use bracket notation for keys that are not plain identifiers, such as `$["a.b"]`.
+
+### Fixed
+
+- JSON tree view: expanding and copying work for keys and values that contain quotes.
+- Regex Tester: a pattern that can match nothing no longer freezes the page on emoji with the `u` flag.
+- QR Code Generator: accents, Arabic, emoji and other non-ASCII text scan correctly. Text that is too long shows an error instead of leaving the previous code on screen.
+- Decoding Base64 or URL-encoded bytes that are not valid UTF-8 no longer returns a server error.
+
 ## [1.5.1] - 2026-12-13
 
 ### Changed

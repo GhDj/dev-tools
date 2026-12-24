@@ -233,37 +233,24 @@ function regexTester() {
             try {
                 const regex = new RegExp(this.pattern, this.flags);
                 const text = this.testString;
-                let match;
                 const matchPositions = [];
 
-                if (this.flags.includes('g')) {
-                    while ((match = regex.exec(text)) !== null) {
-                        this.matches.push({
-                            value: match[0],
-                            index: match.index,
-                            groups: match.slice(1)
-                        });
-                        matchPositions.push({
-                            start: match.index,
-                            end: match.index + match[0].length
-                        });
-                        if (match[0].length === 0) {
-                            regex.lastIndex++;
-                        }
-                    }
-                } else {
-                    match = regex.exec(text);
-                    if (match) {
-                        this.matches.push({
-                            value: match[0],
-                            index: match.index,
-                            groups: match.slice(1)
-                        });
-                        matchPositions.push({
-                            start: match.index,
-                            end: match.index + match[0].length
-                        });
-                    }
+                // matchAll steps past empty matches by whole characters. Doing
+                // that by hand loops forever on an emoji with the u flag.
+                const found = regex.global
+                    ? text.matchAll(regex)
+                    : [regex.exec(text)].filter(Boolean);
+
+                for (const match of found) {
+                    this.matches.push({
+                        value: match[0],
+                        index: match.index,
+                        groups: match.slice(1)
+                    });
+                    matchPositions.push({
+                        start: match.index,
+                        end: match.index + match[0].length
+                    });
                 }
 
                 this.highlightedText = this.highlightMatches(text, matchPositions);

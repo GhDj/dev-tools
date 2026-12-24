@@ -180,7 +180,7 @@ All API endpoints accept POST requests with JSON body.
 | `POST /api/v1/markdown/convert` | Convert Markdown to HTML |
 | `POST /api/v1/sql/format` | Format or compress SQL |
 | `POST /api/v1/base64/encode` | Encode text to Base64 |
-| `POST /api/v1/base64/decode` | Decode Base64 to text |
+| `POST /api/v1/base64/decode` | Decode Base64 to text (hex if the bytes are not UTF-8) |
 | `POST /api/v1/base64/encode-file` | Encode file to Base64 (multipart) |
 
 ## Troubleshooting

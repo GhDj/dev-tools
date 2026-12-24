@@ -20,9 +20,13 @@ class Base64Service
             ];
         }
 
+        // JSON can only carry UTF-8, so other bytes are returned as hex
+        $isText = mb_check_encoding($decoded, 'UTF-8');
+
         return [
             'success' => true,
-            'result' => $decoded,
+            'result' => $isText ? $decoded : bin2hex($decoded),
+            'encoding' => $isText ? 'utf-8' : 'hex',
             'is_binary' => !$this->isUtf8($decoded),
         ];
     }

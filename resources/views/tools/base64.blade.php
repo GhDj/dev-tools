@@ -69,9 +69,9 @@
                 <div class="flex items-center justify-between mb-2">
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
                     <div class="flex items-center space-x-2">
-                        <span x-show="isBinary" class="text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 px-2 py-1 rounded">Binary data</span>
+                        <span x-show="isBinary" class="text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 px-2 py-1 rounded" x-text="isHex ? 'Binary data, shown as hex' : 'Binary data'"></span>
                         <button
-                            x-show="textOutput && !isBinary"
+                            x-show="textOutput && (!isBinary || isHex)"
                             @click="copyText($event.currentTarget)"
                             class="p-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
                             title="Copy to clipboard"
@@ -166,6 +166,7 @@ function base64Tool() {
         error: '',
         loading: false,
         isBinary: false,
+        isHex: false,
         fileName: '',
         fileSize: '',
         fileMimeType: '',
@@ -177,6 +178,7 @@ function base64Tool() {
             this.error = '';
             this.textOutput = '';
             this.isBinary = false;
+            this.isHex = false;
 
             try {
                 const result = await DevTools.post('/api/v1/base64/encode', {
@@ -202,6 +204,7 @@ function base64Tool() {
             this.error = '';
             this.textOutput = '';
             this.isBinary = false;
+            this.isHex = false;
 
             try {
                 const result = await DevTools.post('/api/v1/base64/decode', {
@@ -211,6 +214,7 @@ function base64Tool() {
                 if (result.success) {
                     this.textOutput = result.result;
                     this.isBinary = result.is_binary;
+                    this.isHex = result.encoding === 'hex';
                 } else {
                     this.error = result.error || 'Decoding failed';
                 }

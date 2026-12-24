@@ -40,6 +40,10 @@ class UrlController extends Controller
 
         $result = $this->urlEncoderService->decode($validated['input']);
 
+        if (!$result['success']) {
+            return response()->json($result, 422);
+        }
+
         return response()->json($result);
     }
 
@@ -55,6 +59,7 @@ class UrlController extends Controller
             return response()->json($result, 422);
         }
 
-        return response()->json($result);
+        // Query values may decode to bytes that are not UTF-8
+        return response()->json($result, 200, [], JSON_INVALID_UTF8_SUBSTITUTE);
     }
 }

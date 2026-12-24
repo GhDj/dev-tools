@@ -16,6 +16,7 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
-        "monaco-editor": "^0.55.1"
+        "monaco-editor": "^0.55.1",
+        "qrcode-generator": "^2.0.4"
     }
 }

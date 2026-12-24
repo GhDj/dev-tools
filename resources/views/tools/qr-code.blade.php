@@ -148,11 +148,12 @@
                         <template x-if="!content">
                             <p class="text-gray-400 dark:text-gray-500 text-sm">Enter content to generate QR code</p>
                         </template>
-                        <canvas id="qr-canvas" x-show="content" class="max-w-full"></canvas>
+                        <p x-show="content && error" x-text="error" role="alert" class="text-red-600 text-sm text-center"></p>
+                        <canvas id="qr-canvas" x-show="content && !error" class="max-w-full"></canvas>
                     </div>
 
                     <!-- Actions -->
-                    <div class="flex flex-wrap gap-2 mt-4" x-show="content">
+                    <div class="flex flex-wrap gap-2 mt-4" x-show="content && !error">
                         <button
                             @click="downloadPNG()"
                             class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center space-x-2"
@@ -212,7 +213,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+@vite('resources/js/qr-code.js')
 <script>
 function qrCodeGenerator() {
     return {
@@ -221,7 +222,7 @@ function qrCodeGenerator() {
         foreground: '#000000',
         background: '#ffffff',
         errorCorrection: 'M',
-        qrCode: null,
+        error: '',
         debounceTimer: null,
 
         init() {
@@ -252,37 +253,41 @@ function qrCodeGenerator() {
         },
 
         _doGenerateQR() {
+            this.error = '';
             if (!this.content) return;
 
             const canvas = document.getElementById('qr-canvas');
             if (!canvas) return;
 
-            // Clear previous
+            const size = parseInt(this.size);
             const ctx = canvas.getContext('2d');
 
-            // Create temporary container for QRCode library
-            const tempDiv = document.createElement('div');
+            // Setting the size also clears the previous code
+            canvas.width = size;
+            canvas.height = size;
 
+            let qr;
             try {
-                // QRCode.js creates a canvas inside the div
-                new QRCode(tempDiv, {
-                    text: this.content,
-                    width: parseInt(this.size),
-                    height: parseInt(this.size),
-                    colorDark: this.foreground,
-                    colorLight: this.background,
-                    correctLevel: QRCode.CorrectLevel[this.errorCorrection]
-                });
-
-                // Copy the generated canvas to our canvas
-                const generatedCanvas = tempDiv.querySelector('canvas');
-                if (generatedCanvas) {
-                    canvas.width = parseInt(this.size);
-                    canvas.height = parseInt(this.size);
-                    ctx.drawImage(generatedCanvas, 0, 0);
-                }
+                qr = createQrCode(this.content, this.errorCorrection);
             } catch (e) {
-                console.error('QR generation failed:', e);
+                this.error = 'This content is too long for a QR code. Shorten it or choose a lower error correction level.';
+                return;
+            }
+
+            ctx.fillStyle = this.background;
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = this.foreground;
+
+            // Round the edges, not the module size, so no gaps appear between modules
+            const count = qr.getModuleCount();
+            const edge = i => Math.round(i * size / count);
+
+            for (let row = 0; row < count; row++) {
+                for (let col = 0; col < count; col++) {
+                    if (qr.isDark(row, col)) {
+                        ctx.fillRect(edge(col), edge(row), edge(col + 1) - edge(col), edge(row + 1) - edge(row));
+                    }
+                }
             }
         },
 
@@ -297,15 +302,10 @@ function qrCodeGenerator() {
         },
 
         downloadSVG() {
-            if (!this.content) return;
+            if (!this.content || this.error) return;
 
             const size = parseInt(this.size);
-            const qr = new QRCode(document.createElement('div'), {
-                text: this.content,
-                width: size,
-                height: size,
-                correctLevel: QRCode.CorrectLevel[this.errorCorrection]
-            })._oQRCode;
+            const qr = createQrCode(this.content, this.errorCorrection);
 
             // One unit per module, so the code is exact at any size or color
             const count = qr.getModuleCount();

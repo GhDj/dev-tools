@@ -46,6 +46,7 @@ class Base64Controller extends Controller
             return response()->json([
                 'success' => true,
                 'result' => $result['result'],
+                'encoding' => $result['encoding'],
                 'is_binary' => $result['is_binary'],
             ]);
         }
