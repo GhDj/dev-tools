@@ -18,7 +18,7 @@ return [
         'description' => 'Convert CSV to JSON, SQL INSERT statements, or PHP arrays',
         'icon' => 'table',
         'runs' => 'server',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is the CSV Converter?',
         'answer' => 'The CSV Converter turns comma-, semicolon-, tab- or pipe-separated data into JSON, SQL `INSERT` statements or a PHP array. The first row can be used as field names, and quoted fields may contain delimiters, quotes and line breaks.',
         'steps' => [
@@ -48,7 +48,7 @@ return [
         'description' => 'Convert between YAML and JSON formats bidirectionally',
         'icon' => 'code',
         'runs' => 'server',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is the YAML/JSON Converter?',
         'answer' => 'The YAML/JSON Converter translates YAML to JSON and JSON to YAML, and reports a syntax error when the input is invalid. It is useful for configuration files such as Docker Compose, GitHub Actions and OpenAPI documents.',
         'steps' => [
@@ -117,7 +117,7 @@ return [
         'description' => 'Generate TypeScript interfaces or types from JSON',
         'icon' => 'typescript',
         'runs' => 'browser',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What does JSON to TypeScript do?',
         'answer' => 'JSON to TypeScript generates TypeScript interfaces or type aliases from a JSON sample. Nested objects become named types, and objects in an array are merged: a key missing from some items becomes optional (`?`), and a key with several value types becomes a union.',
         'steps' => [
@@ -542,7 +542,7 @@ return [
         'description' => 'Convert text to URL-friendly slugs',
         'icon' => 'slug',
         'runs' => 'browser',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is a URL slug?',
         'answer' => 'A slug is the readable part of a URL that identifies a page, such as `my-first-post` in `example.com/blog/my-first-post`. This tool turns a title into a slug by removing punctuation, replacing accented letters and joining the words with a separator.',
         'steps' => [
@@ -630,7 +630,7 @@ return [
         'description' => 'Encode/decode HTML entities and special characters',
         'icon' => 'html-entity',
         'runs' => 'browser',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is an HTML entity?',
         'answer' => 'An HTML entity is a code that stands for a character in HTML, such as `&lt;` for `<`. Entities let you show characters that HTML would otherwise treat as markup. This tool converts text to named, decimal or hexadecimal entities and back.',
         'steps' => [
@@ -663,7 +663,7 @@ return [
         'description' => 'Convert text to camelCase, snake_case, and more',
         'icon' => 'text-case',
         'runs' => 'browser',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is the Text Case Converter?',
         'answer' => 'The Text Case Converter rewrites text in 13 styles, including camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, Title Case and Sentence case. It recognizes words in existing identifiers, so `userProfileId` converts cleanly to `user_profile_id`.',
         'steps' => [
@@ -747,7 +747,7 @@ return [
         'description' => 'Parse and explain cron expressions',
         'icon' => 'clock',
         'runs' => 'browser',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is a cron expression?',
         'answer' => 'A cron expression is five fields that say when a scheduled job runs: minute, hour, day of month, month and day of week. This tool explains an expression in plain English, checks each field and lists the next five run times in your time zone.',
         'steps' => [
@@ -817,7 +817,7 @@ return [
         'description' => 'Convert Unix timestamps to dates and vice versa',
         'icon' => 'timestamp',
         'runs' => 'browser',
-        'updated' => '2026-12-12',
+        'updated' => '2026-12-24',
         'question' => 'What is a Unix timestamp?',
         'answer' => 'A Unix timestamp is the number of seconds since January 1, 1970, 00:00:00 UTC, not counting leap seconds. This tool converts timestamps in seconds or milliseconds to local time, UTC and ISO 8601, and converts dates back to timestamps.',
         'steps' => [

@@ -330,8 +330,9 @@ function htmlEntityTool() {
 
         encodeAllChars(text) {
             let result = '';
-            for (let i = 0; i < text.length; i++) {
-                const code = text.charCodeAt(i);
+            // for...of keeps emoji whole; indexing would split them in two
+            for (const char of text) {
+                const code = char.codePointAt(0);
                 if (this.encodeMode === 'hex') {
                     result += '&#x' + code.toString(16).toUpperCase() + ';';
                 } else {
@@ -343,9 +344,8 @@ function htmlEntityTool() {
 
         encodeSpecialChars(text) {
             let result = '';
-            for (let i = 0; i < text.length; i++) {
-                const char = text[i];
-                const code = text.charCodeAt(i);
+            for (const char of text) {
+                const code = char.codePointAt(0);
 
                 // Check if we should encode this character
                 if (this.encodeMode === 'named' && this.namedEntities[char]) {

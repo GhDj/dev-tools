@@ -312,9 +312,13 @@ function timestampConverter() {
         },
 
         setToNow() {
+            // The date and the time must come from the selected time zone
             const now = new Date();
-            this.dateInput = now.toISOString().split('T')[0];
-            this.timeInput = now.toTimeString().split(' ')[0];
+            const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+            const text = (this.timezone === 'UTC' ? now : local).toISOString();
+
+            this.dateInput = text.slice(0, 10);
+            this.timeInput = text.slice(11, 19);
             this.convertDateToTimestamp();
         },
 

@@ -92,4 +92,42 @@ class YamlConverterServiceTest extends TestCase
         $this->assertTrue($result['success']);
         $this->assertStringContainsString('    name:', $result['result']);
     }
+
+    public function test_yaml_dates_become_iso_strings(): void
+    {
+        $result = $this->service->yamlToJson("day: 2026-01-01\ntime: 2026-01-01T10:00:00Z\nlist: [2026-02-03]");
+
+        $this->assertSame(
+            ['day' => '2026-01-01', 'time' => '2026-01-01T10:00:00Z', 'list' => ['2026-02-03']],
+            json_decode($result['result'], true)
+        );
+    }
+
+    public function test_empty_maps_and_lists_stay_different(): void
+    {
+        $json = $this->service->yamlToJson("map: {}\nlist: []")['result'];
+        $this->assertStringContainsString('"map": {}', $json);
+        $this->assertStringContainsString('"list": []', $json);
+
+        $yaml = $this->service->jsonToYaml('{"map":{},"list":[]}')['result'];
+        $this->assertStringContainsString('map: {', $yaml);
+        $this->assertStringContainsString('list: []', $yaml);
+    }
+
+    public function test_numbers_keep_their_value(): void
+    {
+        $this->assertStringContainsString('1.0', $this->service->yamlToJson('version: 1.0')['result']);
+
+        $yaml = $this->service->jsonToYaml('{"id":12345678901234567890,"price":1.50,"exp":1e3}')['result'];
+        $this->assertStringContainsString('id: 12345678901234567890', $yaml);
+        $this->assertStringContainsString('price: 1.50', $yaml);
+        $this->assertStringContainsString('exp: 1000.0', $yaml);
+    }
+
+    public function test_values_json_cannot_represent_are_reported(): void
+    {
+        $result = $this->service->yamlToJson('limit: .inf');
+
+        $this->assertFalse($result['success']);
+    }
 }

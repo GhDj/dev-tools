@@ -173,11 +173,11 @@ function cronParser() {
     return {
         expression: '0 9 * * 1-5',
         fields: [
-            { name: 'Minute', placeholder: '*', min: 0, max: 59 },
-            { name: 'Hour', placeholder: '*', min: 0, max: 23 },
-            { name: 'Day (Month)', placeholder: '*', min: 1, max: 31 },
-            { name: 'Month', placeholder: '*', min: 1, max: 12 },
-            { name: 'Day (Week)', placeholder: '*', min: 0, max: 6 }
+            { name: 'Minute', unit: 'minute', placeholder: '*', min: 0, max: 59 },
+            { name: 'Hour', unit: 'hour', placeholder: '*', min: 0, max: 23 },
+            { name: 'Day (Month)', unit: 'day of the month', placeholder: '*', min: 1, max: 31 },
+            { name: 'Month', unit: 'month', placeholder: '*', min: 1, max: 12 },
+            { name: 'Day (Week)', unit: 'day of the week', placeholder: '*', min: 0, max: 6 }
         ],
         parsed: {
             valid: false,
@@ -320,45 +320,22 @@ function cronParser() {
         },
 
         explainField(value, field) {
-            if (value === '*') return `Every ${field.name.toLowerCase()}`;
+            if (value === '*') return `Every ${field.unit}`;
+
+            const names = {
+                'Day (Week)': v => this.getDayName(v),
+                'Month': v => this.getMonthName(v)
+            }[field.name] || (v => v);
 
             if (value.includes('/')) {
                 const [base, step] = value.split('/');
-                if (base === '*') {
-                    return `Every ${step} ${field.name.toLowerCase()}${parseInt(step) > 1 ? 's' : ''}`;
-                }
-                return `Every ${step} ${field.name.toLowerCase()}${parseInt(step) > 1 ? 's' : ''} starting at ${base}`;
+                const every = parseInt(step) === 1 ? `Every ${field.unit}` : `Every ${this.ordinal(step)} ${field.unit}`;
+                return base === '*' ? every : `${every}, starting at ${names(base)}`;
             }
 
-            if (value.includes('-') && !value.includes(',')) {
-                const [start, end] = value.split('-');
-                if (field.name === 'Day (Week)') {
-                    return `${this.getDayName(start)} through ${this.getDayName(end)}`;
-                }
-                if (field.name === 'Month') {
-                    return `${this.getMonthName(start)} through ${this.getMonthName(end)}`;
-                }
-                return `From ${start} through ${end}`;
-            }
-
-            if (value.includes(',')) {
-                const values = value.split(',');
-                if (field.name === 'Day (Week)') {
-                    return values.map(v => this.getDayName(v)).join(', ');
-                }
-                if (field.name === 'Month') {
-                    return values.map(v => this.getMonthName(v)).join(', ');
-                }
-                return `At ${values.join(', ')}`;
-            }
-
-            if (field.name === 'Day (Week)') {
-                return this.getDayName(value);
-            }
-            if (field.name === 'Month') {
-                return this.getMonthName(value);
-            }
-            return `At ${value}`;
+            const text = this.describeList(value, names);
+            if (names(field.min) !== field.min) return text;
+            return value.includes('-') && !value.includes(',') ? `From ${text}` : `At ${text}`;
         },
 
         getDayName(num) {
@@ -371,77 +348,115 @@ function cronParser() {
             return months[parseInt(num)] || num;
         },
 
+        joinWords(items) {
+            return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items[0];
+        },
+
+        ordinal(number) {
+            const n = parseInt(number);
+            const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+            return `${n}${suffix}`;
+        },
+
+        // "1-3,5" -> "Monday through Wednesday and Friday"
+        describeList(value, name) {
+            return this.joinWords(value.split(',').map(part => part.split('-').map(name).join(' through ')));
+        },
+
+        // The values a step selects: "*/20" -> "0,20,40"
+        expandStep(value, min, max) {
+            const matching = [];
+            for (let n = min; n <= max; n++) {
+                if (this.matchesField(n, value, min, max)) matching.push(n);
+            }
+            return matching.join(',');
+        },
+
+        formatTime(hour, minute) {
+            const h = parseInt(hour);
+            return `${h % 12 || 12}:${String(minute).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+        },
+
         generateDescription(parts) {
-            const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
+            // */1 means every value
+            const [minute, hour, dayOfMonth, month, dayOfWeek] = parts.map(value => value === '*/1' ? '*' : value);
 
-            let desc = '';
+            return this.describeTime(minute, hour)
+                + this.describeDate(dayOfMonth, month)
+                + this.describeWeekday(dayOfWeek, dayOfMonth);
+        },
 
-            // Time part
-            if (minute === '*' && hour === '*') {
-                desc = 'Every minute';
+        describeTime(minute, hour) {
+            // Steps that select only a few values are clearer as a list
+            if (minute.includes('/') && (!minute.startsWith('*') || parseInt(minute.split('/')[1]) > 30)) {
+                minute = this.expandStep(minute, 0, 59);
+            }
+            if (hour.includes('/') && (!hour.startsWith('*') || parseInt(hour.split('/')[1]) > 12)) {
+                hour = this.expandStep(hour, 0, 23);
+            }
+
+            const oneMinute = /^\d+$/.test(minute);
+            const plainHours = /^[\d,]+$/.test(hour);
+
+            if (oneMinute && plainHours) {
+                return `At ${this.joinWords(hour.split(',').map(h => this.formatTime(h, minute)))}`;
+            }
+
+            let text;
+            if (minute === '*') {
+                text = 'Every minute';
             } else if (minute.includes('/')) {
-                const step = minute.split('/')[1];
-                desc = `Every ${step} minutes`;
-            } else if (hour === '*') {
-                desc = `At minute ${minute} of every hour`;
-            } else if (minute === '0' && !hour.includes('/') && !hour.includes(',') && !hour.includes('-')) {
-                const hourNum = parseInt(hour);
-                const period = hourNum >= 12 ? 'PM' : 'AM';
-                const displayHour = hourNum === 0 ? 12 : (hourNum > 12 ? hourNum - 12 : hourNum);
-                desc = `At ${displayHour}:00 ${period}`;
-            } else if (hour.includes(',')) {
-                const hours = hour.split(',').map(h => {
-                    const hourNum = parseInt(h);
-                    const period = hourNum >= 12 ? 'PM' : 'AM';
-                    const displayHour = hourNum === 0 ? 12 : (hourNum > 12 ? hourNum - 12 : hourNum);
-                    return `${displayHour}:${minute.padStart(2, '0')} ${period}`;
-                });
-                desc = `At ${hours.join(' and ')}`;
-            } else if (hour.includes('/')) {
-                const step = hour.split('/')[1];
-                desc = `At minute ${minute} every ${step} hours`;
+                text = `Every ${minute.split('/')[1]} minutes`;
             } else {
-                const hourNum = parseInt(hour);
-                const period = hourNum >= 12 ? 'PM' : 'AM';
-                const displayHour = hourNum === 0 ? 12 : (hourNum > 12 ? hourNum - 12 : hourNum);
-                desc = `At ${displayHour}:${minute.padStart(2, '0')} ${period}`;
+                text = `At minute${oneMinute ? '' : 's'} ${this.describeList(minute, v => v)}`;
             }
 
-            // Day part
-            if (dayOfMonth !== '*' && month !== '*') {
-                if (dayOfMonth.includes(',')) {
-                    desc += ` on day ${dayOfMonth} of ${this.getMonthName(month)}`;
-                } else {
-                    desc += ` on ${this.getMonthName(month)} ${dayOfMonth}`;
-                }
+            if (hour === '*') {
+                return minute === '*' || minute.includes('/') ? text : `${text} of every hour`;
+            }
+            if (hour.includes('/')) {
+                return `${text} ${minute.includes('/') || minute === '*' ? 'during every' : 'of every'} ${this.ordinal(hour.split('/')[1])} hour`;
+            }
+
+            // An hour covers all its minutes: 9-17 runs until 5:59 PM
+            const spans = hour.split(',').map(part => {
+                const [first, last = first] = part.split('-');
+                return `${this.formatTime(first, 0)} to ${this.formatTime(last, 59)}`;
+            });
+            return `${text}${minute === '*' || minute.includes('/') ? '' : ' of every hour'}, from ${this.joinWords(spans)}`;
+        },
+
+        describeDate(dayOfMonth, month) {
+            const monthName = v => this.getMonthName(v);
+
+            if (/^\d+$/.test(dayOfMonth) && /^\d+$/.test(month)) {
+                return ` on ${monthName(month)} ${dayOfMonth}`;
+            }
+
+            let text = '';
+            if (dayOfMonth.startsWith('*/')) {
+                text = ` on every ${this.ordinal(dayOfMonth.split('/')[1])} day of the month`;
             } else if (dayOfMonth !== '*') {
-                if (dayOfMonth.includes(',')) {
-                    desc += ` on day ${dayOfMonth} of the month`;
-                } else {
-                    desc += ` on day ${dayOfMonth} of the month`;
-                }
-            } else if (month !== '*') {
-                desc += ` in ${this.getMonthName(month)}`;
+                const days = dayOfMonth.includes('/') ? this.expandStep(dayOfMonth, 1, 31) : dayOfMonth;
+                text = ` on day${/^\d+$/.test(days) ? '' : 's'} ${this.describeList(days, v => v)} of the month`;
             }
 
-            // Day of week
-            if (dayOfWeek !== '*') {
-                // Either day field may match when both are restricted
-                const either = !dayOfMonth.startsWith('*') && !dayOfWeek.startsWith('*');
-                desc += either ? ', or ' : ', ';
-
-                if (dayOfWeek.includes('-')) {
-                    const [start, end] = dayOfWeek.split('-');
-                    desc += `${this.getDayName(start)} through ${this.getDayName(end)}`;
-                } else if (dayOfWeek.includes(',')) {
-                    const days = dayOfWeek.split(',').map(d => this.getDayName(d));
-                    desc += `on ${days.join(', ')}`;
-                } else {
-                    desc += `on ${this.getDayName(dayOfWeek)}`;
-                }
+            if (month !== '*') {
+                const months = month.includes('/') ? this.expandStep(month, 1, 12) : month;
+                text += `${text ? ',' : ''} in ${this.describeList(months, monthName)}`;
             }
+            return text;
+        },
 
-            return desc;
+        describeWeekday(dayOfWeek, dayOfMonth) {
+            if (dayOfWeek === '*') return '';
+
+            const days = dayOfWeek.includes('/') ? this.expandStep(dayOfWeek, 0, 6) : dayOfWeek;
+            // Either day field may match when both are restricted
+            const either = !dayOfMonth.startsWith('*') && !dayOfWeek.startsWith('*');
+            const range = days.includes('-');
+
+            return `${either ? ', or ' : ', '}${range ? '' : 'on '}${this.describeList(days, v => this.getDayName(v))}`;
         },
 
         calculateNextRuns(parts) {

@@ -2,51 +2,25 @@
 
 namespace App\Services;
 
+use App\Support\JsonNumbers;
+
 class JsonFormatterService
 {
+    private const PRETTY = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+
     /**
      * Format/beautify JSON with indentation
      */
     public function format(string $json, int $indent = 4): string
     {
-        $decoded = json_decode($json);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new \InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
-        }
-
-        $flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
-        $result = json_encode($decoded, $flags);
-
-        // Adjust indentation if not default 4 spaces
-        if ($indent !== 4) {
-            $result = preg_replace_callback('/^( +)/m', function ($matches) use ($indent) {
-                $spaces = strlen($matches[1]);
-                $levels = $spaces / 4;
-                return str_repeat(' ', $levels * $indent);
-            }, $result);
-        }
-
-        return $result;
+        return $this->transform($json, fn ($data) => $data, self::PRETTY, $indent);
     }
 
-    /**
-     * Minify/compress JSON
-     */
     public function minify(string $json): string
     {
-        $decoded = json_decode($json);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new \InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
-        }
-
-        return json_encode($decoded, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return $this->transform($json, fn ($data) => $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
-    /**
-     * Validate JSON and return details
-     */
     public function validate(string $json): array
     {
         $decoded = json_decode($json);
@@ -120,38 +94,50 @@ class JsonFormatterService
      */
     public function repair(string $json): string
     {
-        // Remove trailing commas before ] or }
-        $json = preg_replace('/,\s*([\]}])/s', '$1', $json);
-
-        // Try to parse after basic fixes
-        $decoded = json_decode($json);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new \InvalidArgumentException('Could not repair JSON: ' . json_last_error_msg());
-        }
-
-        return json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return $this->transform(
+            JsonNumbers::stripTrailingCommas($json),
+            fn ($data) => $data,
+            self::PRETTY,
+            errorPrefix: 'Could not repair JSON'
+        );
     }
 
-    /**
-     * Sort JSON keys alphabetically
-     */
     public function sortKeys(string $json, bool $recursive = true): string
     {
-        $decoded = json_decode($json);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new \InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
-        }
-
-        $sorted = $this->sortKeysRecursive($decoded, $recursive);
-
-        return json_encode($sorted, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return $this->transform($json, fn ($data) => $this->sortKeysRecursive($data, $recursive), self::PRETTY);
     }
 
     /**
-     * Recursively sort object keys
+     * Decode, change and encode JSON, keeping every number as it was written.
      */
+    private function transform(
+        string $json,
+        callable $change,
+        int $flags,
+        int $indent = 4,
+        string $errorPrefix = 'Invalid JSON'
+    ): string {
+        json_decode($json);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new \InvalidArgumentException($errorPrefix . ': ' . json_last_error_msg());
+        }
+
+        $numbers = new JsonNumbers();
+        $result = json_encode($change(json_decode($numbers->protect($json))), $flags);
+
+        // PHP always indents by 4 spaces
+        if ($indent !== 4) {
+            $result = preg_replace_callback(
+                '/^ +/m',
+                fn ($matches) => str_repeat(' ', intdiv(strlen($matches[0]), 4) * $indent),
+                $result
+            );
+        }
+
+        return $numbers->restore($result);
+    }
+
     private function sortKeysRecursive(mixed $data, bool $recursive): mixed
     {
         if (is_object($data)) {
