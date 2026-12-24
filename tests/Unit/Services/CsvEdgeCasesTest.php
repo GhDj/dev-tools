@@ -341,4 +341,33 @@ class CsvEdgeCasesTest extends TestCase
 
         $this->assertSame([['id', 'note'], ['1', "two\nlines"]], $result);
     }
+
+    public function test_byte_order_mark_is_not_part_of_the_first_column_name(): void
+    {
+        $this->assertSame([['id', 'name'], ['1', 'Ana']], $this->service->parse("\u{FEFF}id,name\n1,Ana"));
+    }
+
+    public function test_repeated_and_missing_column_names_keep_every_value(): void
+    {
+        $decoded = json_decode($this->service->toJson("a,a,,a_2\n1,2,3,4,5"), true);
+
+        $this->assertSame(['a' => '1', 'a_3' => '2', 'column_3' => '3', 'a_2' => '4', 'column_5' => '5'], $decoded[0]);
+    }
+
+    public function test_php_array_output_evaluates_to_the_original_text(): void
+    {
+        $php = $this->service->toPhpArray("zip,phone,text\n01234,+351911,\"say \"\"hi\"\" it's C:\\dir\\\"\n08999,1e5,x");
+
+        $this->assertSame([
+            ['zip' => '01234', 'phone' => '+351911', 'text' => "say \"hi\" it's C:\\dir\\"],
+            ['zip' => '08999', 'phone' => '1e5', 'text' => 'x'],
+        ], eval("return {$php};"));
+    }
+
+    public function test_sql_rows_have_one_value_per_column_and_names_are_escaped(): void
+    {
+        $sql = $this->service->toSql("a`b,c\n1", 'my`table');
+
+        $this->assertSame("INSERT INTO `my``table` (`a``b`, `c`) VALUES ('1', NULL);", $sql);
+    }
 }

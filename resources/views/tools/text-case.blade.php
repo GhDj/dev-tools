@@ -193,18 +193,20 @@ function textCaseConverter() {
         },
 
         toTitleCase(text) {
-            return text.toLowerCase().replace(/(?:^|\s|[-_])\w/g, match => match.toUpperCase());
+            return text.toLowerCase().replace(/(?:^|\s|[-_])\p{L}/gu, match => match.toUpperCase());
         },
 
         toSentenceCase(text) {
-            return text.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, match => match.toUpperCase());
+            return text.toLowerCase().replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, match => match.toUpperCase());
         },
 
         getWords(text) {
             return text
-                .replace(/([a-z])([A-Z])/g, '$1 $2')
-                .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-                .replace(/[-_./\\]+/g, ' ')
+                .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+                .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1 $2')
+                // "don't" is one word; other punctuation separates words
+                .replace(/(\p{L})['\u2019](?=\p{L})/gu, '$1')
+                .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
                 .toLowerCase()
                 .trim()
                 .split(/\s+/)
@@ -246,7 +248,7 @@ function textCaseConverter() {
             let result = '';
             let upper = false;
             for (let char of text) {
-                if (/[a-zA-Z]/.test(char)) {
+                if (/\p{L}/u.test(char)) {
                     result += upper ? char.toUpperCase() : char.toLowerCase();
                     upper = !upper;
                 } else {

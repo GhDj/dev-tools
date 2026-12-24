@@ -230,4 +230,27 @@ class JsonFormatterServiceTest extends TestCase
         $this->assertEquals('true', trim($this->service->format('true')));
         $this->assertEquals('null', trim($this->service->format('null')));
     }
+
+    public function test_numbers_are_kept_as_written(): void
+    {
+        $json = '{"id":12345678901234567890,"price":1.0,"tax":0.10,"exp":1e3,"text":"1.0, \"2.0\""}';
+
+        $this->assertSame($json, $this->service->minify($json));
+        $this->assertStringContainsString('"id": 12345678901234567890', $this->service->format($json));
+        $this->assertStringContainsString('"price": 1.0', $this->service->sortKeys($json));
+    }
+
+    public function test_repair_does_not_change_strings(): void
+    {
+        $result = $this->service->repair('{"a":"x, ]y","b":[1, 2,],}');
+
+        $this->assertSame('{"a":"x, ]y","b":[1,2]}', $this->service->minify($result));
+    }
+
+    public function test_very_long_strings(): void
+    {
+        $json = '{"a":"' . str_repeat('x\n', 1000000) . '","b":1.0}';
+
+        $this->assertTrue($this->service->minify($json) === $json);
+    }
 }

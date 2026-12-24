@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - QR codes are generated with `qrcode-generator`, bundled with the site, instead of `qrcodejs` from a CDN.
 - `POST /api/v1/base64/decode` also returns `encoding`: `utf-8`, or `hex` when the decoded bytes are not valid UTF-8.
 - JSON tree paths use bracket notation for keys that are not plain identifiers, such as `$["a.b"]`.
+- YAML to JSON writes dates as ISO 8601 strings instead of Unix timestamps.
+- CSV Converter: repeated column names get a number (`name_2`), and columns without a name become `column_3`, so no value is dropped.
+- Cron Parser: descriptions are more precise, such as "from 9:00 AM to 5:59 PM".
 
 ### Fixed
 
@@ -23,6 +26,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Regex Tester: a pattern that can match nothing no longer freezes the page on emoji with the `u` flag.
 - QR Code Generator: accents, Arabic, emoji and other non-ASCII text scan correctly. Text that is too long shows an error instead of leaving the previous code on screen.
 - Decoding Base64 or URL-encoded bytes that are not valid UTF-8 no longer returns a server error.
+- JSON Formatter: large integers and decimals such as `1.0` keep the way they were written, and Repair no longer changes text inside strings.
+- YAML/JSON Converter: `{}` and `[]` are no longer mixed up, and large integers in JSON keep their value.
+- CSV to PHP: values such as `01234`, `08999` and `1e5` are quoted, and double quotes are no longer escaped with a backslash.
+- CSV to SQL: short rows are filled with `NULL`, and backticks in names are escaped.
+- CSV Converter: a byte order mark is no longer part of the first column name.
+- Cron Parser: hour ranges, and hours combined with a minute step, are included in the description.
+- Timestamp Converter: "Set to Now" is correct around midnight and in UTC mode.
+- HTML Entity Encoder: emoji become one valid entity.
+- Slug Generator: Polish, Turkish, Romanian and Vietnamese letters are converted instead of removed.
+- Text Case Converter: punctuation is removed from identifiers, and accented letters are capitalized.
+- JSON to TypeScript: keys such as `date` or `array` no longer redefine built-in types.
 
 ## [1.5.1] - 2026-12-13
 

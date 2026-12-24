@@ -90,6 +90,14 @@ function jsonToTypescript() {
         style: 'interface',
         exported: true,
 
+        builtInTypes: [
+            'Array', 'ArrayBuffer', 'Awaited', 'BigInt', 'Boolean', 'DataView', 'Date', 'Error', 'Exclude',
+            'Extract', 'Function', 'Intl', 'Iterable', 'Iterator', 'JSON', 'Map', 'Math', 'NonNullable',
+            'Number', 'Object', 'Omit', 'Parameters', 'Partial', 'Pick', 'Promise', 'Proxy', 'Readonly',
+            'Record', 'Reflect', 'RegExp', 'Required', 'ReturnType', 'Set', 'String', 'Symbol', 'WeakMap',
+            'WeakRef', 'WeakSet'
+        ],
+
         loadSample() {
             this.input = JSON.stringify({
                 id: 42,
@@ -190,6 +198,9 @@ function jsonToTypescript() {
             const declare = (type, hint) => {
                 const signature = this.signature(type);
                 if (bySignature.has(signature)) return bySignature.get(signature);
+
+                // A key such as "date" must not redefine the built-in Date type
+                if (hint !== rootName && this.builtInTypes.includes(hint)) hint += 'Type';
 
                 let name = hint;
                 if (hint !== rootName || declarations.length) {

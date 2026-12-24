@@ -286,10 +286,17 @@ function slugGenerator() {
                 'Ť': 'T',
                 'Ù': 'U', 'Ú': 'U', 'Û': 'U', 'Ü': 'U', 'Ů': 'U',
                 'Ý': 'Y', 'Ÿ': 'Y',
-                'Ž': 'Z', 'Ź': 'Z', 'Ż': 'Z'
+                'Ž': 'Z', 'Ź': 'Z', 'Ż': 'Z',
+                // Letters that have no accent to strip
+                'ł': 'l', 'Ł': 'L', 'ı': 'i', 'þ': 'th', 'Þ': 'TH', 'ð': 'd', 'Ð': 'D',
+                'ħ': 'h', 'Ħ': 'H', 'ŧ': 't', 'Ŧ': 'T', 'ŋ': 'n', 'Ŋ': 'N', 'ĸ': 'k', 'ẞ': 'SS'
             };
 
-            return text.split('').map(char => map[char] || char).join('');
+            // The map covers special cases; other accents are split off and removed
+            return Array.from(text.normalize('NFC'), char => map[char] || char)
+                .join('')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
         },
 
         copySlug(button) {
